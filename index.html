@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zehnerzauber</title>
-<meta name="claude:search" content="Zehnerzauber ist ein deutsches Lernspiel für Kinder zum Rechnen über den Zehner. Man legt bunte Schokolinsen in Zehnerschachteln, lernt verliebte Zahlen und sammelt Sterne, Pokale und Sticker. Eine Eule erklärt den Rechenweg mit Animationen.">
+<title>Zehner-Monsterjagd</title>
+<meta name="claude:search" content="Zehner-Monsterjagd ist ein deutsches Lernspiel für Kinder zum Rechnen über den Zehner. Man legt Schokolinsen in Zehnerschachteln und verjagt mit richtigen Antworten lustige Monster mit einer Bonbonkanone. Eine Eule erklärt den Rechenweg, dazu gibt es Sterne, Pokale und Sticker.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Zehnerzauber">
+<meta name="apple-mobile-web-app-title" content="Monsterjagd">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{--tinte:#3b2455;--rosa:#ff5fa2;--lila:#7b4dd8;--gelb:#ffd23f;--gruen:#2fbf71;--karte:#fff;--blau:#2f8fff;--orange:#ff8a1f}
@@ -28,7 +28,7 @@ h2{font-size:1.35rem;text-align:center;margin:6px 0}
 .figuren{display:flex;justify-content:center;align-items:flex-end;gap:12px}
 .figuren svg{width:clamp(110px,36vw,170px);height:auto}
 .lehrer{display:flex;gap:8px;align-items:center;margin:6px 0}
-.lehrer svg{width:76px;flex:none}
+.lehrer svg{width:64px;flex:none}
 .blase{background:#fff;border-radius:20px;padding:10px 14px;font-weight:700;font-size:1.05rem;line-height:1.3;flex:1;min-height:62px;display:flex;align-items:center;box-shadow:0 4px 12px rgba(80,40,120,.12)}
 .lid{animation:blinzeln 4s infinite;transform-origin:center;transform-box:fill-box}
 @keyframes blinzeln{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
@@ -44,6 +44,7 @@ h2{font-size:1.35rem;text-align:center;margin:6px 0}
 .welt .nr{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;color:#fff;flex:none}
 .welt small{display:block;font-weight:600;opacity:.7}
 .welt .st{margin-left:auto;white-space:nowrap;color:#e9a800;font-size:1.1rem}
+.bonus{width:100%;margin-top:10px;background:#3b2455;color:#fff;font-size:1.1rem}
 .menue{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 /* Schachteln */
 .buehne{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;min-height:110px}
@@ -89,6 +90,19 @@ button.bonbonknopf{padding:0;width:48px;height:48px;border-radius:50%;background
 table{width:100%;border-collapse:collapse;font-size:.95rem}
 td{padding:5px;border-bottom:1px solid #eee}
 p{line-height:1.45;margin:6px 0}
+.arena{position:relative;height:72px;border-radius:20px;overflow:hidden;background:linear-gradient(#2b1d5c,#6a3cc4);margin-bottom:2px}
+.arena::before{content:"✦　·　✧　·　✦　·　✧　·　✦";position:absolute;top:6px;left:12px;color:#fff;opacity:.5;white-space:nowrap}
+.kanone{position:absolute;left:8px;bottom:2px;width:62px}
+.ziel{position:absolute;right:28px;bottom:3px;width:60px;animation:lauern 2.4s ease-in-out infinite}
+.ziel.boss{width:70px;bottom:0}
+@keyframes lauern{50%{translate:-22px -5px;rotate:-6deg}}
+.ziel.kichert{animation:kichern .5s}
+@keyframes kichern{20%,60%{scale:1.2;rotate:9deg}40%,80%{scale:1.1;rotate:-9deg}}
+.ziel.getroffen{animation:platzen .45s forwards}
+@keyframes platzen{35%{scale:1.5;filter:brightness(2)}100%{scale:0;rotate:200deg;opacity:0}}
+.schuss{position:absolute;left:56px;bottom:26px;width:24px;height:24px}
+.knall{position:absolute;right:20px;top:16px;font-weight:900;font-size:1.7rem;color:var(--gelb);text-shadow:0 3px 0 #c4004f;animation:lob .9s forwards}
+.rest{position:absolute;right:10px;top:4px;color:#fff;font-weight:800;font-size:.85rem}
 @media (min-width:700px) and (min-height:900px){#app{zoom:1.2}} /* iPad hochkant */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
@@ -130,6 +144,14 @@ const Logik = (() => {
     return minus ? {a: a + b, b, minus} : {a, b, minus};
   }
 
+  /* Freiwillige Zusatzrunde: abwechselnd Aufteilen (3) und Rechnen (5), Minus erst wenn Welt 6 offen ist. */
+  function bonusRunde(schwach = {}, r = Math.random, mitMinus = false) {
+    return Array.from({length:6}, (_, i) => {
+      const welt = mitMinus && i === 5 ? 6 : i % 2 ? 5 : 3;
+      return {...aufgabe(welt, Math.min(i, 4), schwach, r), welt};
+    });
+  }
+
   function runde(welt, schwach = {}, r = Math.random) {
     const liste = [];
     let versuche = 0;
@@ -155,10 +177,11 @@ const Logik = (() => {
 
   const sterne = (fehler, anzahl) => fehler <= Math.ceil(anzahl * 0.15) ? 3 : fehler <= Math.ceil(anzahl * 0.45) ? 2 : 1;
 
-  return {zufall, WELTEN, AUFGABEN_JE_RUNDE, aufgabe, runde, zerlege, partner, sterne};
+  return {zufall, WELTEN, AUFGABEN_JE_RUNDE, aufgabe, runde, bonusRunde, zerlege, partner, sterne};
 })();
 </script>
 
+<script src="stimme.js"></script>
 <script>
 (() => {
 "use strict";
@@ -176,7 +199,7 @@ const SACHEN = [
 ];
 
 const neuerStand = () => ({bonbons:0, punkte:0, sterne:{}, sticker:0, runden:0, tag:"", heute:0, tagespokale:0,
-  schwach:{}, richtig:0, fehler:0, gekauft:[], an:[], ton:true, stimme:true, alles:false, schule:false});
+  schwach:{}, richtig:0, fehler:0, monster:0, gekauft:[], an:[], ton:true, stimme:true, alles:false, schule:false});
 let stand = neuerStand();
 try { stand = Object.assign(neuerStand(), JSON.parse(localStorage.getItem(SCHLUESSEL) || "{}")); } catch (e) {}
 const speichern = () => { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); } catch (e) {} };
@@ -201,11 +224,45 @@ function klang(noten, dauer = .12, art = "triangle") {
 const TON = {plopp:() => klang([520], .1), gut:() => klang([523,659,784]), nein:() => klang([220,180], .18, "sine"),
   voll:() => klang([392,523,659,784,1047]), pokal:() => klang([523,523,523,698,880,784,880,1047], .18)};
 
+/* Jeder Satz hat eine eigene Aufnahme in stimme/, erzeugt mit tools/stimme_erzeugen.py */
+const sprechform = text => text.replace(/−/g, " minus ").replace(/\+/g, " plus ").replace(/=/g, " gleich ")
+  .replace(/\p{Extended_Pictographic}/gu, "").replace(/\s+/g, " ").trim();
+const saetze = text => (sprechform(text).match(/[^.!?:]+[.!?:]*/g) || []).map(x => x.trim()).filter(x => /[\p{L}\p{N}]/u.test(x));
+const kennung = satz => { let h = 2166136261; for (const z of satz) h = Math.imul(h ^ z.codePointAt(0), 16777619); return (h >>> 0).toString(16).padStart(8, "0"); };
+const spieler = new Audio();
+let folge = 0;
+const redet = () => !spieler.paused && !spieler.ended;
+function stille() {
+  folge++; spieler.pause();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  app.classList.remove("spricht");
+}
 function sprich(text) {
-  if (!stand.stimme || !window.speechSynthesis) return;
+  if (!stand.stimme) return;
+  stille();
+  const teile = saetze(text);
+  if (window.STIMME && teile.every(t => STIMME.has(kennung(t)))) return abspielen(teile);
+  (window.OHNE_AUFNAHME = window.OHNE_AUFNAHME || []).push(text);
+  systemstimme(text);
+}
+function abspielen(teile) {
+  const meine = folge; let i = 0;
+  const ende = () => app.classList.remove("spricht");
+  const weiter = () => {
+    if (meine !== folge) return;
+    if (i >= teile.length) return ende();
+    spieler.src = `stimme/${kennung(teile[i++])}.mp3`;
+    app.classList.add("spricht");
+    spieler.play().catch(ende);
+  };
+  spieler.onended = weiter; spieler.onerror = ende;
+  weiter();
+}
+function systemstimme(text) {
+  if (!window.speechSynthesis) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/−/g, " minus ").replace(/\+/g, " plus ").replace(/=/g, " gleich ").replace(/\p{Extended_Pictographic}/gu, ""));
+    const u = new SpeechSynthesisUtterance(sprechform(text));
     u.lang = "de-DE"; u.rate = .95; u.pitch = 1.15;
     const v = speechSynthesis.getVoices().find(v => /^de/i.test(v.lang) && /Anna|Helena|Petra|Google/i.test(v.name));
     if (v) u.voice = v;
@@ -251,10 +308,10 @@ const pokal = (farbe = "#ffd23f") => `<svg class="pokal" viewBox="0 0 100 110"><
 /* ---------- Konfetti und Lob ---------- */
 const lw = document.getElementById("konfetti"), ctx = lw.getContext("2d");
 let teile = [], laeuft = false;
-function konfetti(menge = 80) {
+function konfetti(menge = 80, x = innerWidth / 2, y = innerHeight * .45) {
   lw.width = innerWidth; lw.height = innerHeight;
   const farben = ["#ff5fa2","#ffd23f","#2fbf71","#2f8fff","#7b4dd8","#ff8a1f"];
-  for (let i = 0; i < menge; i++) teile.push({x:innerWidth/2 + (Math.random()-.5)*120, y:innerHeight*.45,
+  for (let i = 0; i < menge; i++) teile.push({x:x + (Math.random()-.5)*60, y,
     vx:(Math.random()-.5)*11, vy:-Math.random()*13-3, f:farben[i%6], g:5+Math.random()*8, w:Math.random()*6});
   if (!laeuft) { laeuft = true; requestAnimationFrame(male); }
 }
@@ -272,6 +329,44 @@ function lob(text) {
   document.querySelectorAll(".lob").forEach(e => e.remove());
   const d = document.createElement("div"); d.className = "lob"; d.textContent = text;
   document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
+}
+
+/* ---------- Monsterjagd: ein Monster je Aufgabe ---------- */
+function monster(n, boss) {
+  const f = ["#7ddf64","#ff7aa8","#ffb020","#4ecdc4","#ff6b4a","#b98cff","#5ab4ff"][n % 7];
+  const koerper = ["M10 90C0 30 25 12 50 12S100 30 90 90L76 80 63 92 50 80 37 92 24 80Z",
+    "M50 14C84 14 94 42 92 62S76 92 50 92 10 84 8 62 16 14 50 14Z",
+    "M14 90L10 40 26 48 30 14 46 36 56 10 66 38 82 20 82 48 94 42 86 90Z"][n % 3];
+  const auge = (x, y, g) => `<circle cx="${x}" cy="${y}" r="${g}" fill="#fff"/><circle cx="${x - 2}" cy="${y + 1}" r="${g * .5}" fill="#222"/>`;
+  const augen = n % 4 === 0 ? auge(50, 46, 17) : n % 4 === 3 ? auge(30, 48, 9) + auge(50, 38, 9) + auge(70, 48, 9) : auge(36, 46, 12) + auge(64, 46, 12);
+  return `<svg viewBox="0 0 100 100" aria-label="Monster"><path d="${koerper}" fill="${f}" stroke="#1d1140" stroke-width="3" stroke-linejoin="round"/>
+    ${augen}<path d="M32 66Q50 ${n % 2 ? 84 : 76} 68 66Z" fill="#5a0f35"/><path d="M40 67l4 7 4-7M53 67l4 7 4-7" fill="#fff"/>
+    ${boss ? '<path d="M30 22L28 2 40 12 50 0 60 12 72 2 70 22Z" fill="#ffd23f" stroke="#c99400" stroke-width="2"/>' : ""}</svg>`;
+}
+const kanone = `<svg class="kanone" viewBox="0 0 80 60" aria-label="Bonbonkanone"><g transform="rotate(-12 34 34)"><rect x="24" y="18" width="50" height="24" rx="10" fill="#ff5fa2"/>
+  <rect x="64" y="15" width="12" height="30" rx="5" fill="#ffd23f"/><path d="M36 18v24M50 18v24" stroke="#fff" stroke-width="5"/></g>
+  <circle cx="28" cy="44" r="14" fill="#33224d"/><circle cx="28" cy="44" r="6" fill="#ffd23f"/></svg>`;
+function arena(nr, anzahl, start) {
+  const boss = nr === anzahl - 1;
+  return `<div class="arena">${kanone}<div class="ziel${boss ? " boss" : ""}">${monster(start + nr, boss)}</div>
+    <span class="rest">${boss ? "👑 Boss-Monster!" : "👾 noch " + (anzahl - nr)}</span></div>`;
+}
+function schiesse() {
+  const feld = $(".arena"), ziel = $(".ziel");
+  if (!feld || !ziel) return;
+  const kugel = document.createElement("div");
+  kugel.className = "schuss"; kugel.innerHTML = `<div class="bonbon" style="--f:${ORANGE}"></div>`;
+  feld.appendChild(kugel);
+  const weg = ziel.getBoundingClientRect().left - kugel.getBoundingClientRect().left + 22;
+  klang([900,600,300], .09, "square");
+  kugel.animate([{transform:"translate(0,0)"}, {transform:`translate(${weg / 2}px,-28px)`}, {transform:`translate(${weg}px,0)`}], {duration:420, fill:"forwards"});
+  spaeter(420, () => {
+    kugel.remove(); ziel.classList.remove("kichert"); ziel.classList.add("getroffen");
+    feld.insertAdjacentHTML("beforeend", `<div class="knall">${["PLOPP!","BUMM!","PENG!","ZACK!"][Logik.zufall(0, 3)]}</div>`);
+    klang([160,110,80], .1, "sawtooth");
+    const r = feld.getBoundingClientRect();
+    konfetti(45, r.right - 65, r.top + 46);
+  });
 }
 
 /* ---------- Schachtel-Bild ----------
@@ -308,22 +403,25 @@ let lauf = 0; // erhöht sich bei jedem Bildschirmwechsel, damit alte Zeitgeber 
 let tastatur = null;
 function zeige(html) {
   lauf++; tastatur = null;
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  app.classList.remove("spricht");
+  stille();
   app.innerHTML = html; scrollTo(0, 0);
 }
 const spaeter = (ms, fn) => { const l = lauf; setTimeout(() => { if (l === lauf) fn(); }, ms); };
+const wennStill = (fn, rest) => { if (!redet() || rest <= 0) fn(); else spaeter(200, () => wennStill(fn, rest - 200)); }; // Ella ausreden lassen
 const kopf = titel => `<div class="leiste"><button data-geh="start" aria-label="Zurück">⬅︎</button><h2>${titel}</h2><span class="zaehler">🍬 ${stand.bonbons}</span></div>`;
-const offen = id => stand.alles || id === 1 || (stand.sterne[id - 1] || 0) >= 2;
+const BONUS = 7;
+const offen = id => stand.alles || id === 1 || (stand.sterne[(id === BONUS ? 3 : id) - 1] || 0) >= 2;
+const bonusKnopf = (klasse = "bonus") => offen(BONUS) ? `<button class="${klasse}" data-spiel="${BONUS}">👾 Bonus-Jagd: noch mehr Monster!</button>` : "";
 
 function start() {
   const naechste = Logik.WELTEN.find(w => offen(w.id) && (stand.sterne[w.id] || 0) < 2) || Logik.WELTEN.filter(w => offen(w.id)).pop();
   const h = heuteRunden();
   zeige(`<div class="leiste"><span class="zaehler">🍬 ${stand.bonbons}</span><span class="zaehler">⭐ ${Object.values(stand.sterne).reduce((a, b) => a + b, 0)}/18</span><span class="zaehler">💎 ${stand.punkte}</span></div>
-  <h1>Zehnerzauber</h1>
+  <h1>Zehner-Monsterjagd</h1>
   <div class="figuren">${eule()}${mampfi()}</div>
   <p style="text-align:center;font-weight:800">${h >= 3 ? "🏆 Tagespokal geschafft! Toll gemacht." : "Heute: " + "🟢".repeat(h) + "⚪️".repeat(3 - h) + " bis zum Tagespokal"}</p>
   <button class="gross" data-spiel="${naechste.id}">▶︎ Spielen: ${naechste.name}</button>
+  ${bonusKnopf()}
   <div class="menue"><button data-geh="schule">🦉 Schule</button><button data-geh="laden">🛍️ Mampfi</button><button data-geh="album">🏆 Schätze</button></div>
   <div class="karte welten">${Logik.WELTEN.map(w => `<button class="welt" data-spiel="${w.id}" ${offen(w.id) ? "" : "disabled"}>
     <span class="nr" style="background:${w.farbe}">${offen(w.id) ? w.id : "🔒"}</span><span>${w.name}<small>${w.info}</small></span>
@@ -408,16 +506,19 @@ function schritte(welt, t) {
 
 function spiel(welt) {
   if (!offen(welt)) return start();
-  const aufgaben = Logik.runde(welt, stand.schwach);
+  const bonus = welt === BONUS;
+  const aufgaben = bonus ? Logik.bonusRunde(stand.schwach, Math.random, offen(6)) : Logik.runde(welt, stand.schwach);
   let nr = 0, fehlerRunde = 0, serie = 0, gewonnen = 0;
+  const erstesMonster = stand.monster;
   naechste();
 
   function naechste() {
     if (nr >= aufgaben.length) return fertig();
-    const t = aufgaben[nr], s = schritte(welt, t);
+    const t = aufgaben[nr], s = schritte(t.welt || welt, t);
     const bild = s.bild;
     let si = 0, sichtbar = s.zeigen, fehlerHier = 0, fehlerAufgabe = 0, getippt = "", gelegt = 0, gesperrt = false;
     zeige(`<div class="leiste"><button data-geh="start" aria-label="Zurück">⬅︎</button><div class="fortschritt"><i style="width:${nr / aufgaben.length * 100}%"></i></div><span class="zaehler">🍬 ${stand.bonbons}</span></div>
+      ${arena(nr, aufgaben.length, erstesMonster)}
       <div class="lehrer">${eule()}<div class="blase" aria-live="polite"></div></div>
       <div class="karte"><div class="rechnung"></div><div id="zweig"></div><div class="buehne"></div><div class="hand"></div></div><div id="eingabe"></div>`);
     schritt();
@@ -489,6 +590,7 @@ function spiel(welt) {
         fehlerHier++; fehlerAufgabe++; fehlerRunde++; serie = 0; stand.fehler++;
         const p = Logik.partner(t); stand.schwach[p] = Math.min(8, (stand.schwach[p] || 0) + 1);
         speichern(); TON.nein();
+        const mo = $(".ziel"); mo.classList.remove("kichert"); void mo.offsetWidth; mo.classList.add("kichert");
         const k = $(".karte"); k.classList.remove("falsch"); void k.offsetWidth; k.classList.add("falsch");
         getippt = ""; const l = $("#luecke"); if (l) l.textContent = "?";
         if (fehlerHier === 1) sag("Fast! " + q.hilfe);
@@ -517,20 +619,20 @@ function spiel(welt) {
       stand.bonbons += plus; gewonnen += plus; stand.punkte += fehlerAufgabe ? 5 : 10 * Math.min(serie, 5);
       const p = Logik.partner(t);
       if (!fehlerAufgabe && stand.schwach[p]) stand.schwach[p]--;
+      stand.monster++; schiesse();
       speichern();
       lob(serie >= 3 ? `${serie}× in Folge! 🔥` : LOB[Logik.zufall(0, LOB.length - 1)]);
-      konfetti(serie >= 3 ? 90 : 40);
       $(".zaehler").textContent = "🍬 " + stand.bonbons;
       nr++;
-      spaeter(1700, naechste);
+      spaeter(1900, () => wennStill(naechste, 2500));
     }
   }
 
   function fertig() {
     const st = Logik.sterne(fehlerRunde, aufgaben.length);
-    const neuerPokal = st === 3 && (stand.sterne[welt] || 0) < 3;
+    const neuerPokal = !bonus && st === 3 && (stand.sterne[welt] || 0) < 3;
     const neuFrei = st >= 2 && welt < 6 && !offen(welt + 1);
-    stand.sterne[welt] = Math.max(stand.sterne[welt] || 0, st);
+    if (!bonus) stand.sterne[welt] = Math.max(stand.sterne[welt] || 0, st);
     stand.runden++;
     stand.heute = heuteRunden() + 1; stand.tag = heute();
     const tagespokal = stand.heute === 3;
@@ -542,11 +644,12 @@ function spiel(welt) {
       <div class="sterne">${[1,2,3].map(i => i <= st ? `<b style="animation-delay:${i * .35}s">★</b>` : "☆").join("")}</div>
       ${st === 3 || tagespokal ? pokal(tagespokal ? "#ff8a1f" : "#ffd23f") : `<div class="figuren">${mampfi()}</div>`}
       <h2>${tagespokal ? "Tagespokal! 🎊" : ["", "Gut geübt!", "Sehr gut gemacht!", "Fantastisch! Fehlerfrei-Stern!"][st]}</h2>
-      <p>+${gewonnen} 🍬 für Mampfi${sticker ? `<br>Neuer Sticker: <span style="font-size:2.6rem">${sticker}</span>` : ""}</p>
+      <p>👾 ${aufgaben.length} Monster verjagt!<br>+${gewonnen} 🍬 für Mampfi${sticker ? `<br>Neuer Sticker: <span style="font-size:2.6rem">${sticker}</span>` : ""}</p>
       ${neuerPokal ? "<p>🏆 Neuer Welten-Pokal!</p>" : ""}${neuFrei ? `<p><b>🔓 Neue Welt: ${Logik.WELTEN[welt].name}</b></p>` : ""}
       ${tagespokal ? "<p>Für heute hast du super geübt. Mampfi freut sich auf morgen! 💤</p>" : ""}</div>
       ${st >= 2 && welt < 6 ? `<button class="gross" data-spiel="${welt + 1}">Weiter: ${Logik.WELTEN[welt].name} ▶︎</button><p></p><button style="width:100%" data-spiel="${welt}">🔁 Nochmal</button>`
-        : `<button class="gross" data-spiel="${welt}">🔁 Noch eine Runde</button>`}
+        : bonus ? bonusKnopf("gross") : `<button class="gross" data-spiel="${welt}">🔁 Noch eine Runde</button>`}
+      ${bonus ? "" : "<p></p>" + bonusKnopf()}
       <p></p><button style="width:100%" data-geh="start">🏠 Zur Karte</button>`);
     TON.pokal(); konfetti(200); spaeter(900, () => konfetti(120));
     sprich(st === 1 ? "Gut geübt! Gleich noch eine Runde?" : "Sehr gut gemacht! Du bist spitze!");
@@ -572,7 +675,7 @@ function album() {
   const pokale = Logik.WELTEN.filter(w => stand.sterne[w.id] === 3);
   zeige(`${kopf("Deine Schätze")}
   <div class="karte" style="text-align:center"><h2>🏆 Pokale</h2>${pokale.length ? pokale.map(w => `<div style="display:inline-block;width:30%;vertical-align:top">${pokal(w.farbe).replace('class="pokal"', 'style="width:70px"')}<div>${w.name}</div></div>`).join("") : "<p>Hol dir 3 Sterne in einer Welt!</p>"}
-  <p><b>Tagespokale: ${stand.tagespokale}</b></p></div>
+  <p><b>Tagespokale: ${stand.tagespokale}</b></p><p><b>👾 Verjagte Monster: ${stand.monster}</b></p></div>
   <div class="karte"><h2>Sticker ${stand.sticker}/${STICKER.length}</h2><div class="album">${STICKER.map((s, i) => `<div>${i < stand.sticker ? s : "❔"}</div>`).join("")}</div></div>`);
 }
 
@@ -588,6 +691,7 @@ function eltern(sicher = false) {
   <p>Am Tisch nachspielen: eine Eierschachtel für 10 (zwei Mulden abschneiden) und echte Schokolinsen.</p>
   <p>Lieber 10 Minuten täglich als eine Stunde am Wochenende. Nach 3 Runden gibt es den Tagespokal.</p></div>
   <div class="karte"><p><button id="ton">${stand.ton ? "🔊 Töne an" : "🔇 Töne aus"}</button> <button id="stimme">${stand.stimme ? "🗣️ Vorlesen an" : "🤫 Vorlesen aus"}</button></p>
+  <p><small>Stimme: Voxtral TTS von Mistral AI (CC BY-NC 4.0, nicht kommerziell)</small></p>
   <p><button id="alles">${stand.alles ? "🔓 Alle Welten offen" : "🔒 Welten nacheinander"}</button></p>
   <p><button id="reset">${sicher ? "Wirklich alles löschen? Nochmal tippen" : "Spielstand löschen"}</button></p></div>`);
   for (const k of ["ton", "stimme", "alles"]) $("#" + k).onclick = () => { stand[k] = !stand[k]; speichern(); eltern(); };
@@ -606,10 +710,21 @@ document.addEventListener("keydown", e => { if (tastatur && !e.metaKey && !e.ctr
 
 start();
 
+window.ZZ = {schritte, LEKTION, saetze, kennung}; // für tools/texte.mjs
+
+/* Alle Aufnahmen in Ruhe im Hintergrund speichern, damit Ella auch ohne Internet spricht. */
+async function stimmeSpeichern() {
+  if (!window.caches || !window.STIMME) return;
+  const speicher = await caches.open("zehnerzauber-stimme-1");
+  const da = new Set((await speicher.keys()).map(a => a.url));
+  const offene = [...STIMME].map(k => new URL(`stimme/${k}.mp3`, location.href).href).filter(u => !da.has(u));
+  await Promise.all([0, 1, 2, 3].map(async () => { while (offene.length) await speicher.add(offene.pop()).catch(() => {}); }));
+}
+
 // Offline-Modus: nur auf der veröffentlichten Seite, nicht beim Start per Doppelklick
 if (location.protocol === "https:" || location.hostname === "localhost") {
   const m = document.createElement("link"); m.rel = "manifest"; m.href = "manifest.webmanifest"; document.head.appendChild(m);
-  try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+  try { navigator.serviceWorker.register("sw.js").then(() => stimmeSpeichern()).catch(() => {}); } catch (e) {}
 }
 })();
 </script>
