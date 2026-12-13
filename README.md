@@ -1,2 +1,0 @@
-# zehnerzauber
-Lernspiel zum Zehnerübergang
