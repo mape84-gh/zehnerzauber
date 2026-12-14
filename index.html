@@ -91,6 +91,11 @@ button.bonbonknopf{padding:0;width:40px;height:40px;border-radius:50%;background
 .buehne:has(.kiste ~ .kiste){gap:4px}
 .buehne:has(.kiste ~ .kiste) .kiste{grid-template-columns:repeat(5,clamp(20px,5.7vw,34px));grid-auto-rows:clamp(20px,5.7vw,34px);gap:3px;padding:4px;border-width:2px}
 .buehne:has(.kiste ~ .kiste) .zu{width:30px;height:48px;font-size:1rem}
+/* Endspiel: links der Schussknopf, rechts die Lenkfläche */
+#steuer{display:flex;gap:14px;margin:10px 0 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#knall{width:104px;height:104px;flex:none;border-radius:50%;border:5px solid #fff;background:#ff5a36;font-size:2.8rem;padding:0;touch-action:none;box-shadow:0 5px 0 #b8331a}
+#knall:active{transform:translateY(4px);box-shadow:0 1px 0 #b8331a}
+#lenk{flex:1;height:104px;border:3px dashed #9b7bd4;border-radius:24px;display:flex;align-items:center;justify-content:center;font-weight:800;touch-action:none;background:#fff8}
 .tasten{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
 .tasten button{font-size:1.5rem;padding:7px 0;background:#fff}
 .tasten .ok{background:var(--gruen);color:#fff;grid-column:span 3}
@@ -516,7 +521,7 @@ function start() {
   <div class="karte welten">${WEG.map(welt_).map((w, i) => `<button class="welt" data-spiel="${w.id}" ${offen(w.id) ? "" : "disabled"}>
     <span class="nr" style="background:${w.farbe}">${i + 1}</span><span>${w.name}<small>${w.info}</small></span>
     <span class="st">${"★".repeat(stand.sterne[w.id] || 0)}${"☆".repeat(3 - (stand.sterne[w.id] || 0))}</span></button>`).join("")}</div>
-  <div style="text-align:center"><button data-geh="eltern">Für Eltern</button><p style="opacity:.55;font-size:.8rem">Version 5 · ${location.protocol === "file:" ? "lokal auf diesem Gerät" : "online"}</p></div>`);
+  <div style="text-align:center"><button data-geh="eltern">Für Eltern</button><p style="opacity:.55;font-size:.8rem">Version 5.1 · ${location.protocol === "file:" ? "lokal auf diesem Gerät" : "online"}</p></div>`);
 }
 
 /* ---------- Animierte Schule ---------- */
@@ -847,12 +852,16 @@ const endOffen = () => stand.runden > 0; // nach jeder beendeten Runde, auch mit
 const endKnopf = () => endOffen() ? '<button class="gross" data-geh="endspiel" style="background:#d8434d;margin-top:10px">🐲 Endspiel: Besiege das Riesenmonster!</button>' : "";
 function endspiel(test) {
   if (!endOffen() && !test) return start();
-  zeige(`${kopf("Endspiel")}<canvas id="feld" style="touch-action:none;margin:0 auto;width:min(100%, calc((100vh - 170px) * .8));border-radius:20px;background:linear-gradient(#1d1140,#6a3cc4);display:block"></canvas>
-    <p style="text-align:center;font-weight:800">👆 Finger aufs Feld legen und ziehen. Die Kanone schießt von selbst.</p>
-    <p style="text-align:center;opacity:.6;font-size:.85rem">Am Computer: Pfeiltasten und Leertaste</p>`);
+  zeige(`${kopf("Endspiel")}<canvas id="feld" style="touch-action:none;margin:0 auto;width:100%;border-radius:20px;background:linear-gradient(#1d1140,#6a3cc4);display:block"></canvas>
+    <div id="steuer"><button id="knall" aria-label="Schießen">🔥</button><div id="lenk">👉 Hier ziehen</div></div>
+    <p style="text-align:center;opacity:.6;font-size:.85rem">Links tippen: schießen. Rechts ziehen: lenken. (Computer: Leertaste und Pfeile)</p>`);
   sprich("Endspiel! Bewege die Kanone und schieß auf das Riesenmonster.");
   const c = $("#feld"), g = c.getContext("2d"), B = 400, H = 500, dichte = window.devicePixelRatio || 1;
   c.width = B * dichte; c.height = H * dichte; c.style.aspectRatio = `${B}/${H}`; g.scale(dichte, dichte);
+  // Feld so groß wie möglich, aber Schussknopf und Hinweis bleiben ohne Scrollen sichtbar (auch bei vergrößerter Darstellung)
+  { const f = $("#feld"), r = f.getBoundingClientRect(), css = parseFloat(getComputedStyle(f).width) || r.width;
+    const zuviel = $("#steuer + p").getBoundingClientRect().bottom + 8 - innerHeight;
+    if (zuviel > 0) f.style.width = Math.max(200, (r.width - zuviel * .8) * css / r.width) + "px"; }
   const wer = stand.monster + stand.endsiege * 3; // jedes Mal ein anderes Tier
   const bilder = [0, 1, 2].map(stimmung => { const i = new Image();
     i.src = "data:image/svg+xml," + encodeURIComponent(monster(wer, true, stimmung).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '));
@@ -861,12 +870,20 @@ function endspiel(test) {
   const LEBEN = 12, gedrueckt = {};
   let leben = LEBEN, x = B / 2, mx = 80, my = 90, rx = 1, ry = .7, kurs = 2, kugeln = [], schleim = [], laden_ = 0, blitz = 0, vorher = 0, wurf = 2, benommen = 0, finger = null;
   const meine = lauf;
-  const feuer = () => { if (leben > 0 && laden_ <= 0 && benommen <= 0) { laden_ = .3; kugeln.push({x, y:H - 66}); klang([900,500], .07, "square"); } };
-  // Finger (oder Maus) ziehen: die Kanone folgt und schießt, solange der Finger liegt
-  const wohin = e => { const r = c.getBoundingClientRect(); finger = (e.clientX - r.left) / r.width * B; };
-  c.onpointerdown = e => { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {} wohin(e); feuer(); };
-  c.onpointermove = e => { if (finger !== null) wohin(e); };
-  c.onpointerup = c.onpointercancel = () => { finger = null; };
+  const feuer = () => { if (leben > 0 && laden_ <= 0 && benommen <= 0) { laden_ = .3; kugeln.push({x, y:H - 66, vx:0, vy:-430}); klang([900,500], .07, "square"); } };
+  // Zwei Finger: einer lenkt (Spielfeld oder Lenkfläche), der andere drückt den Schussknopf
+  let lenker = null, halt = false;
+  [c, $("#lenk")].forEach(el => {
+    const wohin = e => { const r = el.getBoundingClientRect(); finger = (e.clientX - r.left) / r.width * B; };
+    el.onpointerdown = e => { e.preventDefault(); if (lenker !== null) return; lenker = e.pointerId;
+      try { el.setPointerCapture(e.pointerId); } catch (x) {} wohin(e); if (benommen <= 0) x = Math.max(34, Math.min(B - 34, finger)); };
+    el.onpointermove = e => { if (e.pointerId === lenker) wohin(e); };
+    el.onpointerup = el.onpointercancel = e => { if (e.pointerId === lenker) { lenker = null; finger = null; } };
+  });
+  const knall = $("#knall");
+  knall.onpointerdown = e => { e.preventDefault(); try { knall.setPointerCapture(e.pointerId); } catch (x) {} halt = true; laden_ = Math.min(laden_, 0); feuer(); };
+  knall.onpointerup = knall.onpointercancel = knall.onlostpointercapture = () => { halt = false; };
+  knall.oncontextmenu = e => e.preventDefault();
   tastatur = e => {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (["ArrowLeft", "ArrowRight"].includes(k)) { e.preventDefault(); gedrueckt[k] = true; }
@@ -880,7 +897,8 @@ function endspiel(test) {
     benommen -= dt;
     if (benommen <= 0) {
       x = Math.max(34, Math.min(B - 34, x + ((gedrueckt.ArrowRight ? 1 : 0) - (gedrueckt.ArrowLeft ? 1 : 0)) * 260 * dt));
-      if (finger !== null) { x += Math.max(-700 * dt, Math.min(700 * dt, Math.max(34, Math.min(B - 34, finger)) - x)); feuer(); }
+      if (finger !== null) { x += Math.max(-700 * dt, Math.min(700 * dt, Math.max(34, Math.min(B - 34, finger)) - x)); }
+      if (halt) feuer();
     }
     // Das Monster wirft Schleim in Richtung Kanone
     wurf -= dt;
@@ -938,7 +956,7 @@ function endspiel(test) {
       konfetti(200); sprich("Du hast das Riesenmonster besiegt! Du bist eine echte Zehner-Meisterin.");
     });
   }
-  window.ZZ_END = {treffer:() => { leben = 0; }, lage:() => ({x, mx, my})}; // nur für den Test
+  window.ZZ_END = {treffer:() => { leben = 0; }, lage:() => ({x, mx, my, leben, kugeln:kugeln.map(k => Math.round(k.y))})}; // nur für den Test
   requestAnimationFrame(bildschritt);
 }
 
