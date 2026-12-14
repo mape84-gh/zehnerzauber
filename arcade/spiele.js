@@ -12,9 +12,9 @@ const grenze = (v, a, b) => Math.max(a, Math.min(b, v));
 /* ---------- Turbo-Rennen: schnell tippen ---------- */
 function rennen(g, o) {
   let ich = 0, gegner = 0, tempo = 0, rad = 0;
-  // Der Gegner braucht fast die ganze Zeit; etwa 4 Tipps pro Sekunde reichen zum Sieg.
-  const gegnerTempo = 100 / (o.sekunden * .92);
-  const tipp = () => { if (ich < 100) { tempo = Math.min(22, tempo + 3.2); o.ton([420 + tempo * 14], .05); } };
+  // Der Gegner braucht etwa 22 Sekunden; zum Sieg braucht es rund 5 Tipps pro Sekunde.
+  const gegnerTempo = 100 / 23;
+  const tipp = () => { if (ich < 100 && gegner < 100) { tempo = Math.min(14, tempo + 1.3); o.ton([420 + tempo * 30], .05); } };
   function auto(x, y, farbe, fahrer) {
     kasten(g, x - 34, y - 14, 68, 24, 10, farbe); kasten(g, x - 14, y - 28, 30, 18, 8, "#cdeaff");
     for (const dx of [-20, 20]) { rund(g, x + dx, y + 12, 11, "#222"); rund(g, x + dx + Math.cos(rad) * 5, y + 12 + Math.sin(rad) * 5, 3, "#fff"); }
@@ -23,10 +23,10 @@ function rennen(g, o) {
   return {
     ziel:"Tippe so schnell du kannst!",
     unten:tipp, taste:k => { if (k === " " || k === "Enter" || k === "ArrowRight") tipp(); },
-    stand:() => Math.floor(ich), anzeige:() => Math.floor(ich) + " %",
-    vorbei:() => ich >= 100,
+    stand:() => Math.floor(ich) + (ich >= 100 ? Math.floor(100 - gegner) : 0), anzeige:() => `Du ${Math.floor(ich)} % · Robo ${Math.floor(gegner)} %`,
+    vorbei:() => ich >= 100 || gegner >= 100, gewonnen:() => ich >= 100,
     bild(dt) {
-      tempo *= Math.pow(.25, dt); ich = Math.min(100, ich + tempo * dt); gegner = Math.min(100, gegner + gegnerTempo * (gegner > ich + 15 ? .75 : 1) * dt); rad += tempo * dt * 2;
+      tempo *= Math.pow(.25, dt); ich = Math.min(100, ich + tempo * dt); gegner = Math.min(100, gegner + gegnerTempo * (gegner > ich + 20 ? .9 : ich > gegner + 6 ? 1.3 : 1) * dt); rad += tempo * dt * 2;
       kasten(g, 0, 0, B, H, 0, "#58b368"); kasten(g, 0, 90, B, 330, 0, "#555b6e");
       for (let x = -((ich * 34) % 60); x < B; x += 60) kasten(g, x, 251, 34, 8, 3, "#fff");
       const platz = p => 55 + p / 100 * 280;
@@ -40,7 +40,7 @@ function rennen(g, o) {
 
 /* ---------- Air Hockey ---------- */
 function hockey(g, o) {
-  const R = 18, S = 34, TOR = 190, MAX = 620;
+  const R = 18, S = 32, TOR = 175, MAX = 700, SIEG = 5;
   const ich = {x:B / 2, y:420, vx:0, vy:0}, er = {x:B / 2, y:80, vx:0, vy:0}, puck = {x:B / 2, y:300, vx:0, vy:0};
   let ziel = null, tore = 0, gegentore = 0, pause = 0;
   const lenke = (x, y) => { ziel = {x:grenze(x, S, B - S), y:grenze(y, H / 2 + S, H - S)}; };
@@ -57,7 +57,7 @@ function hockey(g, o) {
     ziel:"Schieb den Puck ins obere Tor!",
     unten:lenke, bewegt:lenke, hoch:() => { ziel = null; },
     taste:k => { const d = {ArrowLeft:[-60,0], ArrowRight:[60,0], ArrowUp:[0,-60], ArrowDown:[0,60]}[k]; if (d) lenke(ich.x + d[0], ich.y + d[1]); },
-    stand:() => tore, anzeige:() => `${tore} : ${gegentore}`, lage:() => ({ich:{...ich}, puck:{...puck}}),
+    stand:() => tore, anzeige:() => `${tore} : ${gegentore} · bis ${SIEG}`, vorbei:() => tore >= SIEG || gegentore >= SIEG, gewonnen:() => tore >= SIEG, ergebnis:() => `${tore} : ${gegentore}`, lage:() => ({ich:{...ich}, puck:{...puck}}),
     bild(dt) {
       // Schläger bewegen (in kleinen Schritten, damit der Puck nicht hindurchrutscht)
       const n = 4, h = dt / n;
@@ -67,11 +67,11 @@ function hockey(g, o) {
         ich.vx = (ich.x - alt.x) / h; ich.vy = (ich.y - alt.y) / h;
         // Gegner: gemächlich, bleibt vor seinem Tor und greift nur in seiner Hälfte an
         const angriff = puck.y < H / 2 && puck.vy < 140, zx = angriff ? puck.x : B / 2 + (puck.x - B / 2) * .6, zy = angriff ? Math.max(S, puck.y - 14) : 70;
-        er.x += grenze(zx - er.x, -80 * h, 80 * h); er.y += grenze(zy - er.y, -80 * h, 80 * h);
+        er.x += grenze(zx - er.x, -112 * h, 112 * h); er.y += grenze(zy - er.y, -112 * h, 112 * h);
         er.x = grenze(er.x, S, B - S); er.y = grenze(er.y, S, H / 2 - S);
         er.vx = (er.x - altE.x) / h; er.vy = (er.y - altE.y) / h;
         if (pause <= 0) { puck.x += puck.vx * h; puck.y += puck.vy * h; }
-        schlag(ich); schlag(er, 26);                              // der Gegner hat einen kleineren Schläger
+        schlag(ich); schlag(er, 30);
         if (puck.x < R) { puck.x = R; puck.vx = Math.abs(puck.vx); } if (puck.x > B - R) { puck.x = B - R; puck.vx = -Math.abs(puck.vx); }
         const imTor = Math.abs(puck.x - B / 2) < TOR / 2;
         if (puck.y < R) { if (imTor) { tore++; o.ton([523,659,784], .1); anstoss(false); } else { puck.y = R; puck.vy = Math.abs(puck.vy); } }
@@ -87,7 +87,7 @@ function hockey(g, o) {
       kasten(g, 0, 0, B, H, 0, "#14324f"); kasten(g, 0, H / 2 - 2, B, 4, 0, "#ffffff55");
       g.strokeStyle = "#ffffff55"; g.lineWidth = 4; g.beginPath(); g.arc(B / 2, H / 2, 60, 0, 7); g.stroke();
       kasten(g, B / 2 - TOR / 2, 0, TOR, 10, 4, "#ffd23f"); kasten(g, B / 2 - TOR / 2, H - 10, TOR, 10, 4, "#ff5fa2");
-      for (const [s, f] of [[er, "#7b4dd8"], [ich, "#ff5fa2"]]) { rund(g, s.x, s.y, s === er ? 26 : S, f); rund(g, s.x, s.y, 13, "#ffffffcc"); }
+      for (const [s, f] of [[er, "#7b4dd8"], [ich, "#ff5fa2"]]) { rund(g, s.x, s.y, s === er ? 30 : S, f); rund(g, s.x, s.y, 13, "#ffffffcc"); }
       rund(g, puck.x, puck.y, R, "#ffd23f"); rund(g, puck.x, puck.y, 8, "#c99400");
     },
   };
@@ -96,6 +96,7 @@ function hockey(g, o) {
 /* ---------- Maulwurfjagd ---------- */
 function maulwurf(g, o) {
   const loecher = [0,1,2,3,4,5,6,7,8].map(i => ({x:70 + (i % 3) * 130, y:130 + Math.floor(i / 3) * 135, wer:null, zeit:0, weg:0}));
+  const ZIEL = 40;
   let treffer = 0, naechster = .2;
   const tipp = (x, y) => {
     const l = loecher.find(l => l.wer && !l.weg && Math.hypot(x - l.x, y - (l.y - 25)) < 62);
@@ -104,15 +105,15 @@ function maulwurf(g, o) {
     if (l.wer === "maulwurf") { treffer++; o.ton([600,900], .07); } else { treffer = Math.max(0, treffer - 1); o.ton([200], .12); }
   };
   return {
-    ziel:"Tippe die Maulwürfe. Den Hasen nicht!",
+    ziel:`Fang ${ZIEL} Maulwürfe. Den Hasen nicht!`,
     unten:tipp, taste:k => { const i = "789456123".indexOf(k); if (i >= 0) tipp(loecher[i].x, loecher[i].y - 25); },
-    stand:() => treffer, anzeige:() => "Treffer " + treffer,
+    stand:() => treffer, anzeige:() => treffer >= ZIEL ? `${treffer} · Ziel geschafft! 🎉` : `${treffer} von ${ZIEL}`, gewonnen:() => treffer >= ZIEL,
     lage:() => loecher.filter(l => l.wer && !l.weg).map(l => ({x:l.x, y:l.y - 25, wer:l.wer})),
     bild(dt) {
       if ((naechster -= dt) <= 0) {
         const frei = loecher.filter(l => !l.wer);
-        if (frei.length) { const l = frei[Math.floor(Math.random() * frei.length)]; l.wer = Math.random() < .18 ? "hase" : "maulwurf"; l.zeit = zufall(1.1, 1.6); l.weg = 0; }
-        naechster = zufall(.4, .7);
+        if (frei.length) { const l = frei[Math.floor(Math.random() * frei.length)]; l.wer = Math.random() < .18 ? "hase" : "maulwurf"; l.zeit = zufall(.85, 1.35); l.weg = 0; }
+        naechster = zufall(.35, .65);
       }
       kasten(g, 0, 0, B, H, 0, "#6cc36a");
       for (const l of loecher) {
@@ -138,6 +139,7 @@ function maulwurf(g, o) {
 /* ---------- Straßenchaos ---------- */
 function strasse(g, o) {
   const F = 62, SPALTEN = 7, SB = B / SPALTEN;
+  const ZIEL = 12;
   let spalte = 3, reihe = 0, beste = 0, huepf = 0, aua = 0, start = null;
   const reihen = [];
   // Jede dritte Reihe ist eine Wiese zum Ausruhen
@@ -160,7 +162,7 @@ function strasse(g, o) {
     beste = Math.max(beste, reihe);
   };
   return {
-    ziel:"Tippen: vorwärts. Wischen: zur Seite.",
+    ziel:`Schaffe ${ZIEL} Straßen! Tippen: vorwärts, wischen: zur Seite.`,
     unten:(x, y) => { start = {x, y}; },
     hoch:(x, y) => {
       if (!start) return;
@@ -169,8 +171,8 @@ function strasse(g, o) {
     },
     taste:k => { const d = {ArrowUp:[0,1], " ":[0,1], ArrowDown:[0,-1], ArrowLeft:[-1,0], ArrowRight:[1,0]}[k]; if (d) geh(...d); },
     stand:() => { let n = 0; for (let i = 1; i <= beste; i++) if (!reiheN(i).wiese) n++; return n; },
-    anzeige() { return "Straßen " + this.stand(); },
-    lage:() => ({spalte, reihe}),
+    anzeige() { const n = this.stand(); return n >= ZIEL ? `${n} Straßen · Ziel geschafft! 🎉` : `${n} von ${ZIEL} Straßen`; }, gewonnen() { return this.stand() >= ZIEL; },
+    lage:() => ({spalte, reihe, frei:s => !reiheN(reihe + 1).autos.some(a => { const px = (spalte + .5) * SB, x = a.x + reiheN(reihe + 1).tempo * s; return px > Math.min(a.x, x) - 16 && px < Math.max(a.x, x) + a.b + 16; })}),
     bild(dt) {
       huepf -= dt; aua -= dt;
       kasten(g, 0, 0, B, H, 0, "#6cc36a");

@@ -22,12 +22,13 @@ const jetzt = () => globalThis.ZZ_JETZT || Date.now();        // ZZ_JETZT: nur f
 const E = () => lies().einstellungen;
 const mitGeld = () => E().geld;
 
+// ab: Ziel erreicht (dann gibt es den Bonus); zeit: Einstellung mit der Spieldauer, sonst ohne Zeitlimit
 const SPIELE = {
-  monster:{name:"Monsterjagd", bild:"🐲", ab:6, regel:"ab 6 Treffern"},
-  rennen:{name:"Turbo-Rennen", bild:"🏎️", ab:80, regel:"ab 80 % der Strecke", einheit:" %"},
-  hockey:{name:"Air Hockey", bild:"🏒", ab:1, regel:"ab 1 Tor", einheit:" Tore"},
-  maulwurf:{name:"Maulwurfjagd", bild:"🐹", ab:8, regel:"ab 8 Treffern"},
-  strasse:{name:"Straßenchaos", bild:"🐸", ab:3, regel:"ab 3 Straßen", einheit:" Straßen"},
+  monster:{name:"Monsterjagd", bild:"🐲", regel:"Besiege das Monster", einheit:" Punkte"},
+  rennen:{name:"Turbo-Rennen", bild:"🏎️", regel:"Sei vor dem Robo im Ziel", einheit:" Punkte"},
+  hockey:{name:"Air Hockey", bild:"🏒", regel:"Schieß zuerst 5 Tore", einheit:" Tore"},
+  maulwurf:{name:"Maulwurfjagd", bild:"🐹", regel:"Fang 40 Maulwürfe", einheit:" Maulwürfe", zeit:"zeitMaulwurf"},
+  strasse:{name:"Straßenchaos", bild:"🐸", regel:"Schaffe 12 Straßen", einheit:" Straßen", zeit:"zeitStrasse"},
 };
 /* Sätze, die Ella hier spricht (tools/texte.mjs erzeugt dafür die Aufnahmen) */
 const S = {
@@ -69,7 +70,7 @@ const $ = s => K.app.querySelector(s);
 const $$ = s => [...K.app.querySelectorAll(s)];
 const t = G.text;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]));
-const kopf = titel => `<div class="leiste"><button data-geh="start" aria-label="Zurück">⬅︎</button><h2>${titel}</h2>${mitGeld() ? `<span class="zaehler">🪙 ${G.wochenMuenzen(lies(), G.montag(jetzt()))}</span>` : "<span></span>"}</div>`;
+const kopf = (titel, ziel = "start") => `<div class="leiste"><button data-geh="${ziel}" aria-label="Zurück">⬅︎</button><h2>${titel}</h2>${mitGeld() ? `<span class="zaehler">🪙 ${G.wochenMuenzen(lies(), G.montag(jetzt()))}</span>` : "<span></span>"}</div>`;
 const lehrer = satz => `<div class="lehrer">${K.eule()}<div class="blase" aria-live="polite">${satz || ""}</div></div>`;
 const naechsterZahltag = () => { const d = G.plusTage(G.montag(jetzt()), 7).split("-"); return `Montag, ${d[2]}.${d[1]}.`; };
 const datum = iso => iso ? iso.slice(0, 10).split("-").reverse().join(".") : "–";
@@ -162,7 +163,7 @@ function spielwahl() {
   K.zeige(`${kopf("Minispiele")}
     <p style="text-align:center;font-weight:800">${darf ? "Such dir ein Spiel aus!" : "🔒 Erst eine Matherunde schaffen, dann darfst du spielen."}</p>
     ${darf ? `<div class="menue zwei"><button id="zufall">🎲 Zufallsspiel</button>${letztes ? `<button id="letztes">🔁 ${SPIELE[letztes].name}</button>` : ""}</div>` : ""}
-    <div class="karte welten">${an.map(k => `<button class="welt" data-mini="${k}" ${darf ? "" : "disabled"}><span class="nr">${SPIELE[k].bild}</span><span>${SPIELE[k].name}<small>${s.einstellungen.geld ? "Bonus " + SPIELE[k].regel : "Ziel: " + SPIELE[k].regel.replace("ab ", "")}</small></span><span class="st">🥇 ${s.rekorde[k] || 0}</span></button>`).join("")}</div>
+    <div class="karte welten">${an.map(k => `<button class="welt" data-mini="${k}" ${darf ? "" : "disabled"}><span class="nr">${SPIELE[k].bild}</span><span>${SPIELE[k].name}<small>${s.einstellungen.geld ? "Bonus: " : "Ziel: "}${SPIELE[k].regel}</small></span><span class="st">🥇 ${s.rekorde[k] || 0}</span></button>`).join("")}</div>
     ${darf ? "" : '<button class="gross" data-geh="start">🧮 Zur Mathematik</button>'}`);
   const los = k => starte(k, {ticket:lies().ticket});
   $$("[data-mini]").forEach(b => b.onclick = () => los(b.dataset.mini));
@@ -180,7 +181,7 @@ function musik(an) {
 }
 
 /* Ende eines Minispiels: Rekord, Bonus (höchstens einmal je Freischaltung) */
-function spielEnde(k, punkte, {ticket:ti, test}, gewonnen) {
+function spielEnde(k, punkte, {ticket:ti, test}, geschafft, anzeige) {
   musik(false);
   const sp = SPIELE[k];
   const r = aendere(s => {
@@ -189,34 +190,35 @@ function spielEnde(k, punkte, {ticket:ti, test}, gewonnen) {
     if (!test) {
       s.statistik.spiele++; s.zuletztSpiel = k;
       if (rekord) { s.rekorde[k] = punkte; if (alt) s.statistik.rekordNeu++; }
-      if (ti && s.ticket === ti) { G.beruehre(s, jetzt()); b = G.gutschrift(s, "spiel:" + ti, "spiel", punkte >= sp.ab ? s.einstellungen.spielBonus : 0, jetzt()); s.ticket = null; }
+      if (ti && s.ticket === ti) { G.beruehre(s, jetzt()); b = G.gutschrift(s, "spiel:" + ti, "spiel", geschafft ? s.einstellungen.spielBonus : 0, jetzt()); s.ticket = null; }
     }
     return {b, rekord:rekord && !test && punkte > 0};
   });
-  const zahl = punkte + (sp.einheit || " Treffer");
-  K.zeige(`${kopf(sp.name)}<div class="karte" style="text-align:center"><div style="font-size:3.4rem">${sp.bild}</div><h2>${zahl}</h2>
+  const zahl = anzeige || punkte + sp.einheit;
+  K.zeige(`${kopf(sp.name, test ? "eltern" : "start")}<div class="karte" style="text-align:center"><div style="font-size:3.4rem">${sp.bild}</div><h2>${geschafft ? "🏆 Gewonnen! " : ""}${zahl}</h2>
     ${r.rekord ? "<p><b>🥇 Neuer persönlicher Highscore!</b></p>" : ""}
-    <p>${test ? "Testspiel aus dem Elternbereich." : !mitGeld() ? (punkte >= sp.ab ? "Klasse gespielt!" : "Gut versucht!") : punkte >= sp.ab ? (r.b && r.b.muenzen ? `Bonus: <b>+${r.b.muenzen} 🪙</b>` : r.b && r.b.voll ? "Wochenmaximum erreicht. Klasse gespielt!" : "Klasse gespielt!") : `Bonus gibt es ${sp.regel}. Deine Münzen bleiben alle!`}</p></div>
-    ${test ? `<button class="gross" id="nochmalSpiel">🔁 Nochmal</button>` : `<button class="gross" data-geh="start">🧮 Weiter rechnen</button>`}
-    ${gewonnen ? '<p></p><button class="gross" id="erklaer" style="background:var(--lila)">🗣️ Riesenmonster besiegt! Erklär mal!</button>' : ""}
-    ${mitGeld() ? '<p></p><button style="width:100%" data-geh="abschluss">💰 Fertig für heute: Geld zählen</button>' : ""}`);
-  if (gewonnen) $("#erklaer").onclick = K.erklaeren;
+    <p>${test ? "Testspiel aus dem Elternbereich." : geschafft ? (r.b && r.b.muenzen ? `Bonus: <b>+${r.b.muenzen} 🪙</b>` : "Klasse gespielt!") : `Ziel: ${sp.regel}. Gleich beim nächsten Mal!`}</p></div>
+    ${test ? `<button class="gross" id="nochmalSpiel">🔁 Nochmal</button><p></p><button style="width:100%" data-geh="eltern">⬅︎ Zum Elternbereich</button>`
+      : `<button class="gross" data-geh="start">🧮 Weiter rechnen</button>
+    ${geschafft && k === "monster" ? '<p></p><button class="gross" id="erklaer" style="background:var(--lila)">🗣️ Erklär mal!</button>' : ""}
+    ${mitGeld() ? '<p></p><button style="width:100%" data-geh="abschluss">💰 Fertig für heute: Geld zählen</button>' : ""}`}`);
+  if ($("#erklaer")) $("#erklaer").onclick = K.erklaeren;
   if (r.rekord) K.konfetti(150); K.TON.pokal();
   if (test) $("#nochmalSpiel").onclick = () => starte(k, {test:true});
 }
 
 function starte(k, wie) {
-  const sek = E().sekunden;
-  if (k === "monster") return K.endspiel(wie.test, {sekunden:sek, ende:(treffer, gewonnen) => spielEnde("monster", treffer, wie, gewonnen), musik});
+  const sek = SPIELE[k].zeit ? E()[SPIELE[k].zeit] : Infinity;
+  if (k === "monster") return K.endspiel(wie.test, {ende:punkte => spielEnde("monster", punkte, wie, true), musik});
   const Sp = globalThis.Spiele;
-  K.zeige(`${kopf(SPIELE[k].name)}<div class="uhr"><i></i><b></b></div><canvas id="spielfeld" class="spielfeld"></canvas><p class="spielziel" style="text-align:center;font-weight:800"></p>`);
+  K.zeige(`${kopf(SPIELE[k].name, wie.test ? "eltern" : "start")}<div class="uhr"><i></i><b></b></div><canvas id="spielfeld" class="spielfeld"></canvas><p class="spielziel" style="text-align:center;font-weight:800"></p>`);
   const c = $("#spielfeld"), g = c.getContext("2d"), dichte = window.devicePixelRatio || 1;
   c.width = Sp.B * dichte; c.height = Sp.H * dichte; g.scale(dichte, dichte);
   K.einpassen(c, $(".spielziel"));
-  const spiel = Sp[k](g, {sekunden:sek, ton:(n, d) => K.klang(n, d, "square")});
+  const spiel = Sp[k](g, {ton:(n, d) => K.klang(n, d, "square")});
   $(".spielziel").textContent = spiel.ziel;
   const ort = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * Sp.B, (e.clientY - r.top) / r.height * Sp.H]; };
-  let laeuft = false, rest = sek, vorher = 0;
+  let laeuft = false, rest = sek, vorher = 0, schluss = false;
   c.onpointerdown = e => { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {} if (!laeuft) { laeuft = true; musik(true); return; } spiel.unten?.(...ort(e)); };
   c.onpointermove = e => spiel.bewegt?.(...ort(e));
   c.onpointerup = e => spiel.hoch?.(...ort(e));
@@ -229,11 +231,11 @@ function starte(k, wie) {
     spiel.bild(laeuft ? dt : 0);
     if (laeuft) rest -= dt;
     else { g.fillStyle = "#000a"; g.fillRect(0, 0, Sp.B, Sp.H); g.fillStyle = "#fff"; g.font = "800 34px ui-rounded, system-ui"; g.textAlign = "center"; g.fillText("👆 Tippe zum Start", Sp.B / 2, Sp.H / 2); }
-    $(".uhr i").style.width = Math.max(0, rest / sek * 100) + "%"; $(".uhr b").textContent = `⏱️ ${Math.ceil(Math.max(0, rest))} s · ${spiel.anzeige()}`;
-    if (rest <= 0 || spiel.vorbei?.()) return spielEnde(k, spiel.stand(), wie);
+    $(".uhr i").style.width = (sek < Infinity ? Math.max(0, rest / sek * 100) : 0) + "%"; $(".uhr b").textContent = (sek < Infinity ? `⏱️ ${Math.ceil(Math.max(0, rest))} s · ` : "") + spiel.anzeige();
+    if (schluss || rest <= 0 || spiel.vorbei?.()) return spielEnde(k, spiel.stand(), wie, !!spiel.gewonnen?.(), spiel.ergebnis?.());
     requestAnimationFrame(schritt);
   }
-  globalThis.ZZ_MINI = {spiel, ende:() => { rest = 0; laeuft = true; }};   // nur für Tests
+  globalThis.ZZ_MINI = {spiel, ende:() => { schluss = true; laeuft = true; }};   // nur für Tests
   requestAnimationFrame(schritt);
 }
 
@@ -440,7 +442,7 @@ function erfolge() {
 }
 
 /* ---------- Eltern-PIN ---------- */
-let offenBisStart = false;
+let offenBisStart = false, zumTest = false;
 const hash = p => { let h = 2166136261; for (const z of "ma:" + p) h = Math.imul(h ^ z.charCodeAt(0), 16777619); return (h >>> 0).toString(16); };
 function entsperrt(weiter) {
   if (offenBisStart) return true;
@@ -475,7 +477,7 @@ function entsperrt(weiter) {
 /* ---------- Elternbereich: Auszahlungen, Statistik, Einstellungen, Sicherung ---------- */
 const FELDER = [["name","Name der App","text"], ["taschengeldCent","Taschengeld pro Woche (€)","euro"], ["maxZusatzCent","Zusätzlich höchstens pro Woche (€)","euro"], ["muenzenJeCent","Goldmünzen je 1 Cent","zahl"],
   ["jeAufgabe","Münzen je Mathematikaufgabe","zahl"], ["spielBonus","Minispiel-Bonus (Münzen)","zahl"], ["paketBonus","Aufgabenbonus (Münzen)","zahl"], ["paketGroesse","… nach so vielen Aufgaben","zahl"],
-  ["sekunden","Dauer Minispiel (10–20 s)","zahl"], ["lernMinuten","Lernzeit je Sitzung (Minuten)","zahl"], ["geldStufe","Schwierigkeit der Münzaufgaben (1–10)","zahl"]];
+  ["zeitMaulwurf","Maulwurfjagd: Sekunden","zahl"], ["zeitStrasse","Straßenchaos: Sekunden","zahl"], ["lernMinuten","Lernzeit je Sitzung (Minuten)","zahl"], ["geldStufe","Schwierigkeit der Münzaufgaben (1–10)","zahl"]];
 const euro = c => (c / 100).toFixed(2).replace(".", ",");
 function elternHtml() {
   const s = lies(), e = s.einstellungen, st = s.statistik, w = G.montag(jetzt());
@@ -494,7 +496,7 @@ function elternHtml() {
     ${Object.entries(st.jeWelt).map(([id, x]) => `<tr><td>Fehlerquote ${K.welten()[id - 1]?.name || id}</td><td>${Math.round(x.falsch / x.n * 100)} % von ${x.n}</td></tr>`).join("")}
     <tr><td>Lernfortschritt</td><td>${Object.values(K.stand().sterne).reduce((a, b) => a + b, 0)} von ${K.welten().length * 3} Sternen</td></tr></table></div>
   <div class="karte einstellungen"><h2>⚙️ Einstellungen</h2>
-    ${FELDER.filter(([k]) => e.geld || ["name", "sekunden", "lernMinuten"].includes(k)).map(([k, n, art]) => `<label>${n}<input data-feld="${k}" ${art === "text" ? 'type="text"' : 'inputmode="' + (art === "euro" ? "decimal" : "numeric") + '"'} value="${esc(art === "euro" ? euro(e[k]) : e[k])}"></label>`).join("")}
+    ${FELDER.filter(([k]) => e.geld || ["name", "zeitMaulwurf", "zeitStrasse", "lernMinuten"].includes(k)).map(([k, n, art]) => `<label>${n}<input data-feld="${k}" ${art === "text" ? 'type="text"' : 'inputmode="' + (art === "euro" ? "decimal" : "numeric") + '"'} value="${esc(art === "euro" ? euro(e[k]) : e[k])}"></label>`).join("")}
     <p><b>Minispiele</b><br>${Object.entries(SPIELE).map(([k, sp]) => `<label class="haken"><input type="checkbox" data-spielan="${k}" ${e.spiele[k] ? "checked" : ""}> ${sp.name}</label>`).join("")}</p>
     <p><b>Aufgabentypen</b><br>${K.welten().map(x => `<label class="haken"><input type="checkbox" data-welt="${x.id}" ${e.welten.includes(x.id) ? "checked" : ""}> ${x.name}</label>`).join("")}</p>
     <label>Zahlenraum<select id="zahlenraum"><option value="leicht" ${e.zahlenraum === "leicht" ? "selected" : ""}>leicht (bis 30)</option><option value="normal" ${e.zahlenraum === "normal" ? "selected" : ""}>normal (bis 90)</option></select></label>
@@ -502,7 +504,7 @@ function elternHtml() {
     <p id="meldung" style="font-weight:800"></p><button class="gross" id="sichern">Einstellungen speichern</button>
     <p><small>Änderungen wirken nur für die Zukunft. Fertige Abrechnungen bleiben, wie sie sind.</small></p></div>
   <div class="karte einstellungen"><h2>☁️ Abgleich mit dem Server</h2>${abgleichHtml()}</div>
-  <div class="karte"><h2>🎮 Minispiele ausprobieren</h2><p>${Object.entries(SPIELE).map(([k, sp]) => `<button data-test="${k}">${sp.bild} ${sp.name}</button>`).join(" ")}</p></div>
+  <div class="karte" id="ausprobieren"><h2>🎮 Minispiele ausprobieren</h2><p>${Object.entries(SPIELE).map(([k, sp]) => `<button data-test="${k}">${sp.bild} ${sp.name}</button>`).join(" ")}</p></div>
   <div class="karte"><h2>💾 Sicherung</h2><p>Geld- und Lernstand liegen nur auf diesem Gerät. Sichern Sie sie ab und zu, z. B. als Notiz.</p>
     <p><button id="export">Sicherung anzeigen</button> <button id="import">Sicherung einspielen</button></p><textarea id="backup" rows="4" placeholder="Hier erscheint die Sicherung bzw. hier einfügen"></textarea><p id="backupinfo" style="font-weight:800"></p></div>`;
 }
@@ -529,7 +531,8 @@ function elternBinde(neu) {
     aendere(s => { const a = s.abrechnungen.find(a => a.id === b.dataset.zahlen); if (a && a.status === "offen") { a.status = "bezahlt"; a.bezahltAm = G.tag(jetzt()); a.gesehen = true; } });
     neu();
   });
-  $$("[data-test]").forEach(b => b.onclick = () => starte(b.dataset.test, {test:true}));
+  $$("[data-test]").forEach(b => b.onclick = () => { zumTest = true; starte(b.dataset.test, {test:true}); });
+  if (zumTest) { zumTest = false; $("#ausprobieren").scrollIntoView({block:"center"}); }
   $("#sichern").onclick = () => {
     const e = JSON.parse(JSON.stringify(E()));
     for (const [k, , art] of FELDER) {

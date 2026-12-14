@@ -9,7 +9,7 @@ const STANDARD = {
   taschengeldCent:400, maxZusatzCent:200,
   muenzenJeCent:10,
   jeAufgabe:20, spielBonus:10, paketBonus:20, paketGroesse:10,
-  sekunden:15, lernMinuten:12, geldStufe:1,
+  zeitMaulwurf:45, zeitStrasse:90, lernMinuten:12, geldStufe:1,
   spiele:{monster:true, rennen:true, hockey:true, maulwurf:true, strasse:true},
   welten:[1,2,3,4,5,6,7,8],
   zahlenraum:"normal",          // leicht | normal
@@ -47,7 +47,7 @@ function pruefeEinstellungen(e) {
   }
   if (!ganz(e.taschengeldCent, 0, 100000)) return "Taschengeld: 0 bis 1000 Euro.";
   if (!ganz(e.maxZusatzCent, 0, 100000)) return "Höchstbetrag: 0 bis 1000 Euro.";
-  if (!ganz(e.sekunden, 10, 20)) return "Spieldauer: 10 bis 20 Sekunden.";
+  if (!ganz(e.zeitMaulwurf, 20, 180) || !ganz(e.zeitStrasse, 20, 180)) return "Spielzeiten: 20 bis 180 Sekunden.";
   if (!ganz(e.lernMinuten, 1, 60)) return "Lernzeit: 1 bis 60 Minuten.";
   if (!ganz(e.geldStufe, 1, 10)) return "Stufe der Geldaufgaben: 1 bis 10.";
   if (!ganz(e.paketGroesse, 1, 100)) return "Aufgaben je Bonus: 1 bis 100.";

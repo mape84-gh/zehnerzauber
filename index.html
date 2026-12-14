@@ -510,7 +510,7 @@ function zeige(html) {
 }
 const spaeter = (ms, fn) => { const l = lauf; setTimeout(() => { if (l === lauf) fn(); }, ms); };
 const wennStill = (fn, rest) => { if (!redet() || rest <= 0) fn(); else spaeter(200, () => wennStill(fn, rest - 200)); }; // Ella ausreden lassen
-const kopf = titel => `<div class="leiste"><button data-geh="start" aria-label="Zurück">⬅︎</button><h2>${titel}</h2><span class="zaehler">🍬 ${stand.bonbons}</span></div>`;
+const kopf = (titel, ziel = "start") => `<div class="leiste"><button data-geh="${ziel}" aria-label="Zurück">⬅︎</button><h2>${titel}</h2><span class="zaehler">🍬 ${stand.bonbons}</span></div>`;
 const BONUS = 9;
 const offen = () => true; // alle Welten sind frei wählbar und beliebig oft spielbar
 const bonusKnopf = (klasse = "bonus") => offen(BONUS) ? `<button class="${klasse}" data-spiel="${BONUS}">👾 Bonus-Jagd: noch mehr Monster!</button>` : "";
@@ -536,7 +536,7 @@ function start() {
     <span class="st">${"★".repeat(stand.sterne[w.id] || 0)}${"☆".repeat(3 - (stand.sterne[w.id] || 0))}</span></button>`).join("")}</div>
   ${bonusKnopf()}
   ${Arcade.startUnten()}
-  <p style="opacity:.55;font-size:.8rem;text-align:center">Version 5.2 · ${location.protocol === "file:" ? "lokal auf diesem Gerät" : "online"}</p>`);
+  <p style="opacity:.55;font-size:.8rem;text-align:center">Version 5.3 · ${location.protocol === "file:" ? "lokal auf diesem Gerät" : "online"}</p>`);
   $("h1").textContent = Arcade.einstellungen().name;
 }
 
@@ -871,21 +871,21 @@ function spiel(welt) {
 const endOffen = () => stand.runden > 0; // nach jeder beendeten Runde, auch mit Fehlern
 function endspiel(test, mini) {
   if (!endOffen() && !test && !mini) return start();
-  zeige(`${kopf(mini ? "Monsterjagd" : "Endspiel")}${mini ? '<div class="uhr"><i></i><b></b></div>' : ""}<canvas id="feld" style="touch-action:none;margin:0 auto;width:100%;border-radius:20px;background:linear-gradient(#1d1140,#6a3cc4);display:block"></canvas>
+  zeige(`${kopf(mini ? "Monsterjagd" : "Endspiel", test ? "eltern" : "start")}${mini ? '<div class="uhr"><i></i><b></b></div>' : ""}<canvas id="feld" style="touch-action:none;margin:0 auto;width:100%;border-radius:20px;background:linear-gradient(#1d1140,#6a3cc4);display:block"></canvas>
     <div id="steuer"><button id="knall" aria-label="Schießen">🔥</button><div id="lenk">👉 Hier ziehen</div></div>
     <p style="text-align:center;opacity:.6;font-size:.85rem">Links tippen: schießen. Rechts ziehen: lenken. (Computer: Leertaste und Pfeile)</p>`);
   sprich("Endspiel! Bewege die Kanone und schieß auf das Riesenmonster.");
   const c = $("#feld"), g = c.getContext("2d"), B = 400, H = 500, dichte = window.devicePixelRatio || 1;
   c.width = B * dichte; c.height = H * dichte; c.style.aspectRatio = `${B}/${H}`; g.scale(dichte, dichte);
   einpassen($("#feld"), $("#steuer + p"));
-  let rest = mini ? mini.sekunden : 0, gestartet = false;
+  let dauer = 0, gestartet = false;
   mini?.musik(true);
   const wer = stand.monster + stand.endsiege * 3; // jedes Mal ein anderes Tier
   const bilder = [0, 1, 2].map(stimmung => { const i = new Image();
     i.src = "data:image/svg+xml," + encodeURIComponent(monster(wer, true, stimmung).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '));
     return i; });
   let gebruellt = 0;
-  const LEBEN = 12, gedrueckt = {};
+  const LEBEN = 20, gedrueckt = {};
   let leben = LEBEN, x = B / 2, mx = 80, my = 90, rx = 1, ry = .7, kurs = 2, kugeln = [], schleim = [], laden_ = 0, blitz = 0, vorher = 0, wurf = 2, benommen = 0, finger = null;
   const meine = lauf;
   const feuer = () => { gestartet = true; if (leben > 0 && laden_ <= 0 && benommen <= 0) { laden_ = .3; kugeln.push({x, y:H - 66, vx:0, vy:-430}); klang([900,500], .07, "square"); } };
@@ -922,33 +922,32 @@ function endspiel(test, mini) {
     if (!mini || gestartet) wurf -= dt;
     if (wurf <= 0 && leben > 0) { // je trauriger, desto mehr Kugeln und desto öfter
       const trauer = leben > LEBEN * 2 / 3 ? 0 : leben > LEBEN / 3 ? 1 : 2, ziel = Math.max(-90, Math.min(90, (x - mx) * .6));
-      wurf = [2, 1.7, 1.5][trauer];
+      wurf = [1.5, 1.25, 1.05][trauer];
       for (let i = 0; i <= trauer; i++) schleim.push({x:mx, y:my + 45, vx:ziel + (i - trauer / 2) * 95});
       klang([180,120], .08, "sine");
     }
     schleim = schleim.filter(k => {
-      k.y += 170 * dt; k.x += k.vx * dt;
+      k.y += 215 * dt; k.x += k.vx * dt;
       if (Math.hypot(k.x - x, k.y - (H - 30)) < 30) { benommen = 1; klang([300,200,150], .1); return false; }
       return k.y < H + 20;
     });
     // Das Monster fliegt kreuz und quer durchs Feld und wechselt ab und zu die Richtung
-    const tempo = 85 + (LEBEN - leben) * 10;
-    if ((kurs -= dt) <= 0) { kurs = 1 + Math.random() * 1.5; const w = Math.random() * Math.PI * 2; rx = Math.cos(w); ry = Math.sin(w); }
+    const tempo = 120 + (LEBEN - leben) * 6;
+    if ((kurs -= dt) <= 0) { kurs = .6 + Math.random() * 1.1; const w = Math.random() * Math.PI * 2; rx = Math.cos(w); ry = Math.sin(w); }
     mx += rx * tempo * dt; my += ry * tempo * dt;
     if (mx > B - 55) rx = -Math.abs(rx); if (mx < 55) rx = Math.abs(rx);
     if (my > H * .55) ry = -Math.abs(ry); if (my < 80) ry = Math.abs(ry);
     laden_ -= dt; blitz -= dt;
     kugeln.forEach(k => { k.x += k.vx * dt; k.y += k.vy * dt; });
     kugeln = kugeln.filter(k => {
-      if (Math.hypot(k.x - mx, k.y - my) < 50) { leben--; blitz = .15;
+      if (Math.hypot(k.x - mx, k.y - my) < 46) { leben--; blitz = .15;
         if (zeit - gebruellt > 450 || leben <= 0) { gebruellt = zeit; bruellen(1 - leben / LEBEN); } else klang([200,100], .1, "sawtooth");
         return false; }
       return k.y > -20 && k.x > -20 && k.x < B + 20;
     });
     if (mini) {
-      if (gestartet) rest -= dt;
-      $(".uhr i").style.width = Math.max(0, rest / mini.sekunden * 100) + "%"; $(".uhr b").textContent = gestartet ? `⏱️ ${Math.ceil(Math.max(0, rest))} s · Treffer ${LEBEN - leben}` : "Drück den roten Knopf, dann geht es los!";
-      if (rest <= 0 && leben > 0) return mini.ende(LEBEN - leben);
+      if (gestartet) dauer += dt;
+      $(".uhr i").style.width = (LEBEN - leben) / LEBEN * 100 + "%"; $(".uhr b").textContent = gestartet ? `Treffer ${LEBEN - leben} von ${LEBEN}` : "Drück den roten Knopf, dann geht es los!";
     }
     g.clearRect(0, 0, B, H);
     g.fillStyle = "#ffffff33"; g.fillRect(20, 12, B - 40, 12);
@@ -970,17 +969,17 @@ function endspiel(test, mini) {
     requestAnimationFrame(bildschritt);
   }
   function sieg() {
-    if (mini) { stand.endsiege++; speichern(); konfetti(150); return mini.ende(LEBEN - leben, true); }
+    if (mini) { stand.endsiege++; speichern(); konfetti(150); return mini.ende(Math.max(50, 300 - Math.round(dauer))); }
     stand.endsiege++; speichern(); TON.pokal(); konfetti(250);
     spaeter(700, () => {
-      zeige(`${kopf("Gewonnen!")}<div class="karte" style="text-align:center">${pokal()}<h2>Du hast das Riesenmonster besiegt!</h2><p>Du bist eine echte Zehner-Meisterin. 🏆</p></div>
-        <button class="gross" id="erklaer">🗣️ Weiter: Erklär mal!</button><p></p>${test ? '<button style="width:100%" id="nochmalEnde">🔁 Nochmal</button><p></p>' : ""}<button style="width:100%" data-geh="start">🏠 Zur Karte</button>`);
+      zeige(`${kopf("Gewonnen!", test ? "eltern" : "start")}<div class="karte" style="text-align:center">${pokal()}<h2>Du hast das Riesenmonster besiegt!</h2><p>Du bist eine echte Zehner-Meisterin. 🏆</p></div>
+        <button class="gross" id="erklaer">🗣️ Weiter: Erklär mal!</button><p></p>${test ? '<button style="width:100%" id="nochmalEnde">🔁 Nochmal</button><p></p><button style="width:100%" data-geh="eltern">⬅︎ Zum Elternbereich</button>' : '<button style="width:100%" data-geh="start">🏠 Zur Karte</button>'}`);
       $("#erklaer").onclick = erklaeren;
       if (test) $("#nochmalEnde").onclick = () => endspiel(true);
       konfetti(200); sprich("Du hast das Riesenmonster besiegt! Du bist eine echte Zehner-Meisterin.");
     });
   }
-  window.ZZ_END = {treffer:() => { leben = 0; }, zeitUm:() => { gestartet = true; rest = 0; }, lage:() => ({x, mx, my, leben, kugeln:kugeln.map(k => Math.round(k.y))})}; // nur für den Test
+  window.ZZ_END = {treffer:() => { leben = 0; }, lage:() => ({x, mx, my, leben, kugeln:kugeln.map(k => Math.round(k.y))})}; // nur für den Test
   requestAnimationFrame(bildschritt);
 }
 
