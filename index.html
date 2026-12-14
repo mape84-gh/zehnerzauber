@@ -23,13 +23,13 @@ button:focus-visible{outline:3px solid var(--lila)}
 .zaehler{background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;white-space:nowrap}
 h1{font-size:clamp(1.7rem,8vw,2.5rem);text-align:center;color:var(--lila);text-shadow:0 3px 0 #fff;line-height:1.1;margin:4px 0}
 h2{font-size:1.35rem;text-align:center;margin:6px 0}
-.karte{background:#fff;border-radius:24px;padding:14px;box-shadow:0 6px 18px rgba(80,40,120,.12);margin:10px 0}
+.karte{background:#fff;border-radius:24px;padding:10px;box-shadow:0 6px 18px rgba(80,40,120,.12);margin:6px 0}
 /* Figuren */
 .figuren{display:flex;justify-content:center;align-items:flex-end;gap:12px}
 .figuren svg{width:clamp(110px,36vw,170px);height:auto}
 .lehrer{display:flex;gap:8px;align-items:center;margin:6px 0}
 .lehrer svg{width:64px;flex:none}
-.blase{background:#fff;border-radius:20px;padding:10px 14px;font-weight:700;font-size:1.05rem;line-height:1.3;flex:1;min-height:62px;display:flex;align-items:center;box-shadow:0 4px 12px rgba(80,40,120,.12)}
+.blase{background:#fff;border-radius:20px;padding:10px 14px;font-weight:700;font-size:1.05rem;line-height:1.3;flex:1;min-height:54px;display:flex;align-items:center;box-shadow:0 4px 12px rgba(80,40,120,.12)}
 .lid{animation:blinzeln 4s infinite;transform-origin:center;transform-box:fill-box}
 @keyframes blinzeln{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
 .schwebt{animation:schweben 3s ease-in-out infinite}
@@ -47,11 +47,11 @@ h2{font-size:1.35rem;text-align:center;margin:6px 0}
 .bonus{width:100%;margin-top:10px;background:#3b2455;color:#fff;font-size:1.1rem}
 .menue{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 /* Schachteln */
-.buehne{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;min-height:110px}
-.zu{width:54px;height:66px;border-radius:12px;background:linear-gradient(135deg,#9b6bf0,#6a3cc4);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.35rem;position:relative}
+.buehne{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;min-height:90px}
+.zu{width:44px;height:60px;border-radius:12px;background:linear-gradient(135deg,#9b6bf0,#6a3cc4);color:#fff;display:grid;place-items:center;font-weight:900;font-size:1.35rem;position:relative}
 .zu::before{content:"";position:absolute;left:0;right:0;top:12px;height:7px;background:var(--gelb)}
 .zu::after{content:"🎀";position:absolute;top:-6px;font-size:1rem}
-.kiste{display:grid;grid-template-columns:repeat(5,clamp(28px,8vw,38px));grid-auto-rows:clamp(28px,8vw,38px);gap:5px;background:#8a5a3b;padding:8px;border-radius:14px;border:3px solid #6e442a;transition:box-shadow .3s}
+.kiste{display:grid;grid-template-columns:repeat(5,clamp(28px,8vw,38px));grid-auto-rows:clamp(28px,8vw,38px);gap:4px;background:#8a5a3b;padding:6px;border-radius:14px;border:3px solid #6e442a;transition:box-shadow .3s}
 .kiste.voll{box-shadow:0 0 0 5px var(--gelb),0 0 28px var(--gelb);animation:huepf .5s}
 .platz{border-radius:50%;background:#6e442a;display:grid;place-items:center;color:#fff;font-weight:900;font-size:.95rem}
 .platz.frei{border:2px dashed #ffe9b0;animation:puls 1.4s infinite}
@@ -59,16 +59,40 @@ h2{font-size:1.35rem;text-align:center;margin:6px 0}
 .bonbon{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 9%,transparent 24%),var(--f);box-shadow:inset -3px -4px 6px rgba(0,0,0,.25)}
 .bonbon.neu{animation:plopp .4s cubic-bezier(.3,1.8,.5,1)}
 @keyframes plopp{from{transform:translateY(-40px) scale(1.5);opacity:0}}
-button.bonbonknopf{padding:0;width:48px;height:48px;border-radius:50%;background:none;box-shadow:none;animation:wackeln 1.8s infinite}
+button.bonbonknopf{padding:0;width:40px;height:40px;border-radius:50%;background:none;box-shadow:none;animation:wackeln 1.8s infinite}
 @keyframes wackeln{50%{rotate:8deg;scale:1.06}}
 .hand{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:56px;margin-top:10px}
 .kiste button.platz{padding:0;box-shadow:none}
-.rechnung{font-size:clamp(1.8rem,9vw,2.6rem);font-weight:900;text-align:center;margin:8px 0;letter-spacing:1px}
+.rechnung{font-size:clamp(1.7rem,8vw,2.4rem);font-weight:900;text-align:center;margin:0 0 4px;letter-spacing:1px}
 .luecke{display:inline-block;min-width:1.5em;border-bottom:5px solid var(--rosa);color:var(--rosa);text-align:center}
 .zweig{display:flex;justify-content:center;gap:10px;margin:-2px 0 6px;font-weight:900;font-size:1.4rem;align-items:center}
 .zweig span{background:#fff3c4;border-radius:12px;padding:2px 14px;border:3px solid var(--gelb)}
+.rweg{width:max-content;margin:0 auto 6px;text-align:center;font-weight:900;font-size:1.4rem}
+.rweg .aeste,.rweg .teile{translate:-12px 0}
+.kasten{display:inline-block;min-width:1.9em;height:1.6em;line-height:1.45em;vertical-align:middle;text-align:center;border:3px solid #c9bbe6;border-radius:10px;background:#fff}
+.kasten.aktiv{border-color:var(--gelb);background:#fff3c4;color:var(--rosa);animation:puls2 1.2s infinite}
+@keyframes puls2{50%{box-shadow:0 0 0 5px #ffd23f66}}
+.kasten.teil1{border-color:var(--orange);background:#ffe8d1}
+.kasten.teil2{border-color:var(--rosa);background:#ffe0ee}
+.strich{width:min(320px,80vw);display:block;margin:0 auto}
+.bogen{stroke-dasharray:400;animation:zieh 1s ease-out}
+@keyframes zieh{from{stroke-dashoffset:400}}
+.teiler{text-decoration:underline;text-decoration-color:var(--gelb);text-underline-offset:6px}
+.aeste{display:flex;justify-content:center;gap:22px;height:12px}
+.aeste i{width:4px;height:16px;background:#c9bbe6;border-radius:4px;rotate:35deg}
+.aeste i+i{rotate:-35deg}
+.teile{display:flex;justify-content:center;gap:16px;margin:3px 0 4px}
+.zeile{margin-top:3px}
+.hand:empty{display:none}
+.oder{text-align:center;font-weight:800;opacity:.7;margin:0}
+.direkt{display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.direkt button{padding:10px 0;font-size:1.35rem;border-radius:12px}
+/* Zwei Schachteln passen nebeneinander, damit die Tasten sichtbar bleiben */
+.buehne:has(.kiste ~ .kiste){gap:4px}
+.buehne:has(.kiste ~ .kiste) .kiste{grid-template-columns:repeat(5,clamp(20px,5.7vw,34px));grid-auto-rows:clamp(20px,5.7vw,34px);gap:3px;padding:4px;border-width:2px}
+.buehne:has(.kiste ~ .kiste) .zu{width:30px;height:48px;font-size:1rem}
 .tasten{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
-.tasten button{font-size:1.6rem;padding:10px 0;background:#fff}
+.tasten button{font-size:1.5rem;padding:7px 0;background:#fff}
 .tasten .ok{background:var(--gruen);color:#fff;grid-column:span 3}
 .tasten .weg{grid-column:span 2}
 .fortschritt{height:14px;background:#fff;border-radius:99px;overflow:hidden;flex:1}
@@ -90,9 +114,10 @@ button.bonbonknopf{padding:0;width:48px;height:48px;border-radius:50%;background
 table{width:100%;border-collapse:collapse;font-size:.95rem}
 td{padding:5px;border-bottom:1px solid #eee}
 p{line-height:1.45;margin:6px 0}
-.arena{position:relative;height:72px;border-radius:20px;overflow:hidden;background:linear-gradient(#2b1d5c,#6a3cc4);margin-bottom:2px}
-.arena::before{content:"✦　·　✧　·　✦　·　✧　·　✦";position:absolute;top:6px;left:12px;color:#fff;opacity:.5;white-space:nowrap}
+.arena{position:sticky;top:env(safe-area-inset-top);z-index:5;height:66px;border-radius:20px;overflow:hidden;background:linear-gradient(#2b1d5c,#6a3cc4);margin-bottom:2px}
+.arena::before{content:"✦　·　✧　·　✦　·　✧　·　✦";position:absolute;top:6px;left:110px;color:#fff;opacity:.5;white-space:nowrap}
 .kanone{position:absolute;left:8px;bottom:2px;width:62px}
+.anflug{position:absolute;inset:0;pointer-events:none}
 .ziel{position:absolute;right:28px;bottom:3px;width:60px;animation:lauern 2.4s ease-in-out infinite}
 .ziel.boss{width:70px;bottom:0}
 @keyframes lauern{50%{translate:-22px -5px;rotate:-6deg}}
@@ -102,7 +127,7 @@ p{line-height:1.45;margin:6px 0}
 @keyframes platzen{35%{scale:1.5;filter:brightness(2)}100%{scale:0;rotate:200deg;opacity:0}}
 .schuss{position:absolute;left:56px;bottom:26px;width:24px;height:24px}
 .knall{position:absolute;right:20px;top:16px;font-weight:900;font-size:1.7rem;color:var(--gelb);text-shadow:0 3px 0 #c4004f;animation:lob .9s forwards}
-.rest{position:absolute;right:10px;top:4px;color:#fff;font-weight:800;font-size:.85rem}
+.rest{position:absolute;left:10px;top:3px;color:#fff;font-weight:800;font-size:.85rem}
 @media (min-width:700px) and (min-height:900px){#app{zoom:1.2}} /* iPad hochkant */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
@@ -122,8 +147,10 @@ const Logik = (() => {
     {id:4, name:"Zauberweg", info:"Rechnen in zwei Sprüngen", farbe:"#2f8fff"},
     {id:5, name:"Rechen-Profi", info:"Schaffst du es im Kopf?", farbe:"#7b4dd8"},
     {id:6, name:"Rückwärts naschen", info:"Minus über den Zehner", farbe:"#d8434d"},
+    {id:7, name:"Zehnertrick", info:"Plus 9 und 8: erst 10 vor, dann zurück", farbe:"#0f9bb0"},
+    {id:8, name:"Große Plusaufgaben", info:"13 + 18: erst die Zehner, dann die Einer", farbe:"#e0792b"},
   ];
-  const AUFGABEN_JE_RUNDE = {1:10, 2:8, 3:5, 4:6, 5:8, 6:5};
+  const AUFGABEN_JE_RUNDE = {1:10, 2:8, 3:5, 4:6, 5:8, 6:5, 7:8, 8:6};
 
   /* Partner = Zahl, die der Einerstelle zum Zehner fehlt. Schwache Partner kommen öfter. */
   function waehleEiner(schwach, r, erlaubt) {
@@ -137,6 +164,12 @@ const Logik = (() => {
     const zehner = welt === 1 ? 0 : nr < 3 ? 1 : zufall(1, welt >= 4 ? 7 : 3, r);
     if (welt === 1) return {a: waehleEiner(schwach, r, [1,2,3,4,5,6,7,8,9]), b: 0, minus: false};
     if (welt === 2) return {a: zehner * 10 + waehleEiner(schwach, r, [1,2,3,4,5,6,7,8,9]), b: 0, minus: false};
+    if (welt === 7) { const b = nr % 2 ? 8 : 9; return {a: zehner * 10 + waehleEiner(schwach, r, b === 8 ? [3,4,5,6,7,8,9] : [2,3,4,5,6,7,8,9]), b, minus: false}; }
+    if (welt === 8) { // erst zwei Aufgaben ohne, dann mit Zehnerübergang
+      const za = zufall(1, 3, r) * 10, zb = zufall(1, 2, r) * 10;
+      if (nr < 2) { const e = zufall(1, 7, r); return {a: za + e, b: zb + zufall(2, 9 - e, r), minus: false}; }
+      const e = waehleEiner(schwach, r, [2,3,4,5,6,7,8,9]); return {a: za + e, b: zb + zufall(11 - e, 9, r), minus: false};
+    }
     const minus = welt === 6 || (welt === 5 && nr >= 5 && r() < 0.35);
     const e = waehleEiner(schwach, r, [2,3,4,5,6,7,8,9]);
     const b = zufall(11 - e, 9, r);
@@ -152,14 +185,20 @@ const Logik = (() => {
     });
   }
 
-  function runde(welt, schwach = {}, r = Math.random) {
-    const liste = [];
-    let versuche = 0;
+  const schluessel = t => `${t.a},${t.b},${t.minus ? 1 : 0}`;
+
+  function runde(welt, schwach = {}, r = Math.random, zuletzt = []) {
+    const liste = [], alt = new Set(zuletzt);
     while (liste.length < AUFGABEN_JE_RUNDE[welt]) {
-      const t = aufgabe(welt, liste.length, schwach, r);
-      const vor = liste[liste.length - 1];
-      if (vor && vor.a === t.a && vor.b === t.b && versuche++ < 20) continue;
-      liste.push(t);
+      // Bevorzugt: weder in dieser Runde noch kürzlich gestellt
+      let t, ersatz;
+      for (let versuch = 0; versuch < 60; versuch++) {
+        t = aufgabe(welt, liste.length, schwach, r);
+        if (liste.some(x => schluessel(x) === schluessel(t))) continue;
+        if (!alt.has(schluessel(t))) { ersatz = null; break; }
+        ersatz = t;
+      }
+      liste.push(ersatz || t);
     }
     return liste;
   }
@@ -177,7 +216,7 @@ const Logik = (() => {
 
   const sterne = (fehler, anzahl) => fehler <= Math.ceil(anzahl * 0.15) ? 3 : fehler <= Math.ceil(anzahl * 0.45) ? 2 : 1;
 
-  return {zufall, WELTEN, AUFGABEN_JE_RUNDE, aufgabe, runde, bonusRunde, zerlege, partner, sterne};
+  return {zufall, WELTEN, AUFGABEN_JE_RUNDE, schluessel, aufgabe, runde, bonusRunde, zerlege, partner, sterne};
 })();
 </script>
 
@@ -199,7 +238,7 @@ const SACHEN = [
 ];
 
 const neuerStand = () => ({bonbons:0, punkte:0, sterne:{}, sticker:0, runden:0, tag:"", heute:0, tagespokale:0,
-  schwach:{}, richtig:0, fehler:0, monster:0, gekauft:[], an:[], ton:true, stimme:true, alles:false, schule:false});
+  schwach:{}, richtig:0, fehler:0, monster:0, uhr:false, zuletzt:3, letzte:{}, sprechtempo:1, endsiege:0, gekauft:[], an:[], ton:true, stimme:true, alles:false, schule:false});
 let stand = neuerStand();
 try { stand = Object.assign(neuerStand(), JSON.parse(localStorage.getItem(SCHLUESSEL) || "{}")); } catch (e) {}
 const speichern = () => { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); } catch (e) {} };
@@ -234,16 +273,31 @@ let folge = 0;
 const redet = () => !spieler.paused && !spieler.ended;
 function stille() {
   folge++; spieler.pause();
-  if (window.speechSynthesis) speechSynthesis.cancel();
   app.classList.remove("spricht");
 }
+/* Brüllen: tiefer, zitternder Ton. Je trauriger, desto höher und jammernder. */
+function bruellen(traurig) {
+  if (!stand.ton) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audio.currentTime, dauer = .55 + traurig * .35;
+    const o = audio.createOscillator(), zittern = audio.createOscillator(), tiefe = audio.createGain(), g = audio.createGain(), f = audio.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(110 + traurig * 260, t); o.frequency.exponentialRampToValueAtTime(55 + traurig * 90, t + dauer);
+    zittern.frequency.value = 28 - traurig * 20; tiefe.gain.value = 25; zittern.connect(tiefe).connect(o.frequency);
+    f.type = "lowpass"; f.frequency.value = 900;
+    g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.3, t + .08); g.gain.exponentialRampToValueAtTime(.001, t + dauer);
+    o.connect(f).connect(g).connect(audio.destination);
+    o.start(t); zittern.start(t); o.stop(t + dauer); zittern.stop(t + dauer);
+  } catch (e) {}
+}
+
 function sprich(text) {
   if (!stand.stimme) return;
   stille();
-  const teile = saetze(text);
-  if (window.STIMME && teile.every(t => STIMME.has(kennung(t)))) return abspielen(teile);
-  (window.OHNE_AUFNAHME = window.OHNE_AUFNAHME || []).push(text);
-  systemstimme(text);
+  // Nur die schöne Stimme: Fehlt eine Aufnahme, bleibt dieser Satz stumm (er steht in der Sprechblase).
+  const alle = saetze(text), teile = alle.filter(t => window.STIMME && STIMME.has(kennung(t)));
+  if (teile.length < alle.length) (window.OHNE_AUFNAHME = window.OHNE_AUFNAHME || []).push(text);
+  abspielen(teile);
 }
 function abspielen(teile) {
   const meine = folge; let i = 0;
@@ -252,24 +306,12 @@ function abspielen(teile) {
     if (meine !== folge) return;
     if (i >= teile.length) return ende();
     spieler.src = `stimme/${kennung(teile[i++])}.mp3`;
+    spieler.defaultPlaybackRate = spieler.playbackRate = stand.sprechtempo;
     app.classList.add("spricht");
     spieler.play().catch(ende);
   };
   spieler.onended = weiter; spieler.onerror = ende;
   weiter();
-}
-function systemstimme(text) {
-  if (!window.speechSynthesis) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(sprechform(text));
-    u.lang = "de-DE"; u.rate = .95; u.pitch = 1.15;
-    const v = speechSynthesis.getVoices().find(v => /^de/i.test(v.lang) && /Anna|Helena|Petra|Google/i.test(v.name));
-    if (v) u.voice = v;
-    u.onstart = () => app.classList.add("spricht");
-    u.onend = u.onerror = () => app.classList.remove("spricht");
-    speechSynthesis.speak(u);
-  } catch (e) {}
 }
 function sag(text) { const b = $(".blase"); if (b) b.textContent = text; sprich(text); }
 
@@ -332,28 +374,70 @@ function lob(text) {
 }
 
 /* ---------- Monsterjagd: ein Monster je Aufgabe ---------- */
-function monster(n, boss) {
-  const f = ["#7ddf64","#ff7aa8","#ffb020","#4ecdc4","#ff6b4a","#b98cff","#5ab4ff"][n % 7];
-  const koerper = ["M10 90C0 30 25 12 50 12S100 30 90 90L76 80 63 92 50 80 37 92 24 80Z",
-    "M50 14C84 14 94 42 92 62S76 92 50 92 10 84 8 62 16 14 50 14Z",
-    "M14 90L10 40 26 48 30 14 46 36 56 10 66 38 82 20 82 48 94 42 86 90Z"][n % 3];
-  const auge = (x, y, g) => `<circle cx="${x}" cy="${y}" r="${g}" fill="#fff"/><circle cx="${x - 2}" cy="${y + 1}" r="${g * .5}" fill="#222"/>`;
-  const augen = n % 4 === 0 ? auge(50, 46, 17) : n % 4 === 3 ? auge(30, 48, 9) + auge(50, 38, 9) + auge(70, 48, 9) : auge(36, 46, 12) + auge(64, 46, 12);
-  return `<svg viewBox="0 0 100 100" aria-label="Monster"><path d="${koerper}" fill="${f}" stroke="#1d1140" stroke-width="3" stroke-linejoin="round"/>
-    ${augen}<path d="M32 66Q50 ${n % 2 ? 84 : 76} 68 66Z" fill="#5a0f35"/><path d="M40 67l4 7 4-7M53 67l4 7 4-7" fill="#fff"/>
-    ${boss ? '<path d="M30 22L28 2 40 12 50 0 60 12 72 2 70 22Z" fill="#ffd23f" stroke="#c99400" stroke-width="2"/>' : ""}</svg>`;
+function monster(n, boss, stimmung = 0) {   // 0 frech, 1 besorgt, 2 traurig
+  const art = n % 7, zombie = Math.floor(n / 7) % 2 === 0 ? n % 2 === 1 : n % 2 === 0;
+  const fell = zombie ? ["#8fd16a","#9ccf9a","#a7c957"][n % 3] : ["#ffa94d","#c68a5b","#c9ced8","#8d99ae","#5ab4ff","#f4d9e6","#9b7bd4"][art];
+  const k = 'stroke="#1d1140" stroke-width="3" stroke-linejoin="round"';
+  const paar = svg => svg + `<g transform="translate(100 0) scale(-1 1)">${svg}</g>`;
+  const ohren = [
+    paar(`<path d="M20 40L16 8 44 26Z" fill="${fell}" ${k}/><path d="M23 30L22 17 34 25Z" fill="#ff9fbf"/>`),                                   // Katze
+    paar(`<path d="M28 26C6 22 2 52 14 66C24 68 28 50 34 34Z" fill="#8a5a3b" ${k}/>`),                                                       // Hund
+    paar(`<circle cx="22" cy="24" r="17" fill="${fell}" ${k}/><circle cx="22" cy="24" r="9" fill="#ff9fbf"/>`),                              // Maus
+    paar(`<path d="M18 38L20 12 42 26Z" fill="${fell}" ${k}/>`),                                                                             // Waschbär
+    paar(`<path d="M16 58C0 50 0 76 18 76Z" fill="${fell}" ${k}/>`) + `<path d="M50 20L42 4 52 11 56 2 58 20Z" fill="#ffd23f" ${k}/>`,        // Vogel
+    paar(`<path d="M32 30C20 2 30 -2 38 6C44 14 44 22 42 30Z" fill="${fell}" ${k}/><path d="M34 24C30 12 33 8 37 12Z" fill="#ff9fbf"/>`),     // Hase
+    paar(`<path d="M20 46C4 26 0 44 2 66L10 58 16 70 24 62Z" fill="#4b3a72" ${k}/><path d="M26 34L24 12 42 26Z" fill="${fell}" ${k}/>`),      // Fledermaus
+  ][art];
+  const maske = art === 3 ? paar('<ellipse cx="34" cy="48" rx="17" ry="12" fill="#33224d" transform="rotate(-14 34 48)"/>') : "";
+  const auge = (x, g) => `<circle cx="${x}" cy="48" r="${g}" fill="#fff" stroke="#1d1140" stroke-width="2"/><circle cx="${x}" cy="49" r="${g * .45}" fill="#1d1140"/>`;
+  const augen = auge(36, zombie ? 12 : 10) + auge(64, zombie ? 7 : 10);
+  const brauen = stimmung ? '<path d="M24 36L42 30M76 36L58 30" stroke="#1d1140" stroke-width="4" stroke-linecap="round"/>' : "";
+  let maul;
+  if (art === 4) maul = `<path d="${["M38 62L62 62 50 78Z", "M40 64L60 64 50 74Z", "M38 74Q50 58 62 74L50 70Z"][stimmung]}" fill="#ff9f1c" ${k}/>`;
+  else {
+    const nase = `<ellipse cx="50" cy="62" rx="${art === 1 ? 8 : 5}" ry="${art === 1 ? 6 : 4}" fill="${art === 1 || art === 3 ? "#1d1140" : "#ff6f91"}"/>`;
+    const mund = stimmung === 0 ? `<path d="M34 70Q50 ${n % 2 ? 86 : 80} 66 70Z" fill="#5a0f35"/><path d="M41 71l3 7 4-6M52 72l4 6 3-7" fill="#fff"/>${art === 1 ? '<path d="M45 78q5 14 10 0z" fill="#ff7aa8"/>' : ""}`
+      : stimmung === 1 ? '<path d="M36 76Q43 69 50 74T64 73" fill="none" stroke="#5a0f35" stroke-width="4" stroke-linecap="round"/>'
+      : '<path d="M36 82Q50 62 64 82Q50 76 36 82Z" fill="#5a0f35"/>';
+    maul = nase + mund + (art === 0 || art === 2 || art === 5 ? paar('<path d="M28 64L8 60M28 70L9 73" stroke="#1d1140" stroke-width="1.8"/>') : "");
+  }
+  const naht = zombie ? '<path d="M58 26L76 38M62 25l-3 8M69 29l-3 8M75 34l-3 8" stroke="#3d5a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>' : "";
+  const traenen = stimmung === 2 ? paar('<path d="M30 58q-8 14 0 18q8-4 0-18" fill="#5ac8ff" stroke="#1d6fa5" stroke-width="1.5"/>') : "";
+  return `<svg viewBox="0 0 100 100" aria-label="Monster">${ohren}<ellipse cx="50" cy="58" rx="36" ry="34" fill="${fell}" ${k}/>
+    ${maske}${augen}${brauen}${maul}${naht}${traenen}
+    ${boss ? '<path d="M34 26L32 6 43 15 50 3 57 15 68 6 66 26Z" fill="#ffd23f" stroke="#c99400" stroke-width="2"/>' : ""}</svg>`;
 }
 const kanone = `<svg class="kanone" viewBox="0 0 80 60" aria-label="Bonbonkanone"><g transform="rotate(-12 34 34)"><rect x="24" y="18" width="50" height="24" rx="10" fill="#ff5fa2"/>
   <rect x="64" y="15" width="12" height="30" rx="5" fill="#ffd23f"/><path d="M36 18v24M50 18v24" stroke="#fff" stroke-width="5"/></g>
   <circle cx="28" cy="44" r="14" fill="#33224d"/><circle cx="28" cy="44" r="6" fill="#ffd23f"/></svg>`;
 function arena(nr, anzahl, start) {
   const boss = nr === anzahl - 1;
-  return `<div class="arena">${kanone}<div class="ziel${boss ? " boss" : ""}">${monster(start + nr, boss)}</div>
+  return `<div class="arena">${kanone}<div class="anflug"><div class="ziel${boss ? " boss" : ""}">${monster(start + nr, boss)}</div></div>
     <span class="rest">${boss ? "👑 Boss-Monster!" : "👾 noch " + (anzahl - nr)}</span></div>`;
 }
+/* Das Monster läuft von rechts auf die Kanone zu. Kommt es an, kitzelt es und startet neu. */
+function angriff(sekunden, erwischt) {
+  const feld = $(".arena"), huelle = $(".anflug");
+  if (!stand.uhr || !feld || !huelle) return;
+  const weg = feld.clientWidth - 28 - 66 - 64, meine = lauf;
+  const los = () => {
+    const a = huelle.animate([{transform:"translateX(0)"}, {transform:`translateX(${-weg}px)`}],
+      {duration:sekunden * 1000 * (window.ZZ_TEMPO || 1), fill:"forwards"});
+    a.onfinish = () => {
+      if (meine !== lauf) return;
+      erwischt(); klang([700,900,700,900], .08);
+      feld.insertAdjacentHTML("beforeend", '<div class="knall" style="left:80px;right:auto">Hihi! 😝</div>');
+      spaeter(900, () => { $(".knall")?.remove(); if (huelle.dataset.halt) return; a.cancel(); los(); });
+    };
+    huelle.lauf = a;
+  };
+  los();
+}
+
 function schiesse() {
-  const feld = $(".arena"), ziel = $(".ziel");
+  const feld = $(".arena"), ziel = $(".ziel"), huelle = $(".anflug");
   if (!feld || !ziel) return;
+  huelle.dataset.halt = "1"; huelle.lauf?.pause();
   const kugel = document.createElement("div");
   kugel.className = "schuss"; kugel.innerHTML = `<div class="bonbon" style="--f:${ORANGE}"></div>`;
   feld.appendChild(kugel);
@@ -362,10 +446,11 @@ function schiesse() {
   kugel.animate([{transform:"translate(0,0)"}, {transform:`translate(${weg / 2}px,-28px)`}, {transform:`translate(${weg}px,0)`}], {duration:420, fill:"forwards"});
   spaeter(420, () => {
     kugel.remove(); ziel.classList.remove("kichert"); ziel.classList.add("getroffen");
-    feld.insertAdjacentHTML("beforeend", `<div class="knall">${["PLOPP!","BUMM!","PENG!","ZACK!"][Logik.zufall(0, 3)]}</div>`);
+    const zx = ziel.getBoundingClientRect().left - feld.getBoundingClientRect().left;
+    feld.insertAdjacentHTML("beforeend", `<div class="knall" style="right:auto;left:${Math.max(4, zx - 20)}px">${["PLOPP!","BUMM!","PENG!","ZACK!"][Logik.zufall(0, 3)]}</div>`);
     klang([160,110,80], .1, "sawtooth");
     const r = feld.getBoundingClientRect();
-    konfetti(45, r.right - 65, r.top + 46);
+    konfetti(45, r.left + zx + 30, r.top + 40);
   });
 }
 
@@ -409,41 +494,46 @@ function zeige(html) {
 const spaeter = (ms, fn) => { const l = lauf; setTimeout(() => { if (l === lauf) fn(); }, ms); };
 const wennStill = (fn, rest) => { if (!redet() || rest <= 0) fn(); else spaeter(200, () => wennStill(fn, rest - 200)); }; // Ella ausreden lassen
 const kopf = titel => `<div class="leiste"><button data-geh="start" aria-label="Zurück">⬅︎</button><h2>${titel}</h2><span class="zaehler">🍬 ${stand.bonbons}</span></div>`;
-const BONUS = 7;
-const offen = id => stand.alles || id === 1 || (stand.sterne[(id === BONUS ? 3 : id) - 1] || 0) >= 2;
+const BONUS = 9;
+const offen = () => true; // alle Welten sind frei wählbar und beliebig oft spielbar
 const bonusKnopf = (klasse = "bonus") => offen(BONUS) ? `<button class="${klasse}" data-spiel="${BONUS}">👾 Bonus-Jagd: noch mehr Monster!</button>` : "";
 
+/* Lernweg: erst Plus, Minus zum Schluss. Nach der letzten Welt geht es beim Aufteilen weiter. */
+const WEG = [1, 2, 3, 4, 5, 8, 7, 6];
+const nach = id => WEG[WEG.indexOf(id) + 1] || 3;
+const welt_ = id => Logik.WELTEN[id - 1];
+
 function start() {
-  const naechste = Logik.WELTEN.find(w => offen(w.id) && (stand.sterne[w.id] || 0) < 2) || Logik.WELTEN.filter(w => offen(w.id)).pop();
+  const naechste = welt_(stand.runden ? nach(stand.zuletzt) : 1);
   const h = heuteRunden();
-  zeige(`<div class="leiste"><span class="zaehler">🍬 ${stand.bonbons}</span><span class="zaehler">⭐ ${Object.values(stand.sterne).reduce((a, b) => a + b, 0)}/18</span><span class="zaehler">💎 ${stand.punkte}</span></div>
+  zeige(`<div class="leiste"><span class="zaehler">🍬 ${stand.bonbons}</span><span class="zaehler">⭐ ${Object.values(stand.sterne).reduce((a, b) => a + b, 0)}/${Logik.WELTEN.length * 3}</span><span class="zaehler">💎 ${stand.punkte}</span></div>
   <h1>Zehner-Monsterjagd</h1>
   <div class="figuren">${eule()}${mampfi()}</div>
   <p style="text-align:center;font-weight:800">${h >= 3 ? "🏆 Tagespokal geschafft! Toll gemacht." : "Heute: " + "🟢".repeat(h) + "⚪️".repeat(3 - h) + " bis zum Tagespokal"}</p>
   <button class="gross" data-spiel="${naechste.id}">▶︎ Spielen: ${naechste.name}</button>
   ${bonusKnopf()}
   <div class="menue"><button data-geh="schule">🦉 Schule</button><button data-geh="laden">🛍️ Mampfi</button><button data-geh="album">🏆 Schätze</button></div>
-  <div class="karte welten">${Logik.WELTEN.map(w => `<button class="welt" data-spiel="${w.id}" ${offen(w.id) ? "" : "disabled"}>
-    <span class="nr" style="background:${w.farbe}">${offen(w.id) ? w.id : "🔒"}</span><span>${w.name}<small>${w.info}</small></span>
+  <div class="karte welten">${WEG.map(welt_).map((w, i) => `<button class="welt" data-spiel="${w.id}" ${offen(w.id) ? "" : "disabled"}>
+    <span class="nr" style="background:${w.farbe}">${i + 1}</span><span>${w.name}<small>${w.info}</small></span>
     <span class="st">${"★".repeat(stand.sterne[w.id] || 0)}${"☆".repeat(3 - (stand.sterne[w.id] || 0))}</span></button>`).join("")}</div>
-  <div style="text-align:center"><button data-geh="eltern">Für Eltern</button></div>`);
+  <div style="text-align:center"><button data-geh="eltern">Für Eltern</button><p style="opacity:.55;font-size:.8rem">Version 5 · ${location.protocol === "file:" ? "lokal auf diesem Gerät" : "online"}</p></div>`);
 }
 
 /* ---------- Animierte Schule ---------- */
 const LEKTION = [
   {t:"Hallo! Ich bin Ella. In jede Schachtel passen genau 10 Schokolinsen.", f:farben(10, BLAU), r:"10"},
   {t:"Verliebte Zahlen gehören zusammen. 7 sind drin, 3 Plätze sind frei. Die 7 liebt die 3! 💕", f:farben(7, BLAU), r:"7 + 3 = 10", z:true},
-  {t:"Jetzt rechnen wir 17 plus 4. 17 ist eine volle Schachtel und noch 7.", f:farben(17, BLAU), r:"17 + 4"},
-  {t:"Unten warten 4 neue Linsen. Wie viele passen noch in die offene Schachtel? Genau 3!", f:farben(17, BLAU), r:"17 + 4", z:true, hand:4},
-  {t:"Also teilen wir die 4 auf: 3 und 1. Zuerst hüpfen 3 hinein.", f:[...farben(17, BLAU), ...farben(3, ORANGE)], r:"17 + 3 = 20", hand:1, z2:[3,1]},
-  {t:"Voll! Jetzt sind es 20. Die letzte Linse kommt in eine neue Schachtel.", f:[...farben(17, BLAU), ...farben(3, ORANGE), PINK], r:"20 + 1 = 21", z2:[3,1]},
-  {t:"Fertig! 17 plus 4 ist 21. Merke dir: Erst bis zum Zehner, dann der Rest.", f:[...farben(17, BLAU), ...farben(3, ORANGE), PINK], r:"17 + 4 = 21", z2:[3,1]},
+  {t:"Jetzt rechnen wir 17 plus 4. 17 ist eine volle Schachtel und noch 7.", f:farben(17, BLAU), w:"tun"},
+  {t:"Schritt eins: Erst bis zum Zehner. Wie viel fehlt von 17 bis 20?", f:farben(17, BLAU), w:"erst", z:true, hand:4},
+  {t:"3 Linsen! Die 7 und die 3 sind verliebt. Schritt zwei: Zerlegen. Die 4 teilt sich in 3 und wie viele?", f:[...farben(17, BLAU), ...farben(3, ORANGE)], w:"rest", hand:1},
+  {t:"In 3 und 1. Schritt drei: Weiterrechnen. 20 plus 1.", f:[...farben(17, BLAU), ...farben(3, ORANGE), PINK], w:"legen"},
+  {t:"Fertig! 17 plus 4 ist 21. Merke dir: Erst bis zum Zehner, dann der Rest.", f:[...farben(17, BLAU), ...farben(3, ORANGE), PINK], w:"fertig"},
 ];
 function schule(i = 0) {
   const s = LEKTION[i];
   zeige(`${kopf("Ellas Schule")}
   <div class="lehrer">${eule()}<div class="blase" aria-live="polite"></div></div>
-  <div class="karte"><div class="rechnung">${s.r}</div>${s.z2 ? `<div class="zweig">4 → <span>${s.z2[0]}</span><span>${s.z2[1]}</span></div>` : ""}
+  <div class="karte"><div class="rechnung">${s.w ? `17 + <span class="teiler">4</span> = <span class="kasten">${s.w === "fertig" ? 21 : ""}</span>` : s.r}</div>${s.w ? rechenweg(17, "+", {erst:3, rest:1, zehn:20}, s.w) : ""}
   <div class="buehne"></div><div class="hand">${farben(s.hand || 0, ORANGE).map(f => `<div style="width:36px;height:36px"><div class="bonbon" style="--f:${f}"></div></div>`).join("")}</div></div>
   <div class="leiste"><button id="zurueck" ${i ? "" : "disabled"}>◀︎</button><span class="zaehler">${i + 1} / ${LEKTION.length}</span><button id="nochmal">🔁 Nochmal</button></div>
   <button class="gross" id="weiter">${i === LEKTION.length - 1 ? "Jetzt spielen!" : "Weiter ▶︎"}</button>`);
@@ -462,6 +552,31 @@ function schule(i = 0) {
 /* ---------- Spiel ---------- */
 const LOB = ["Super! 🎉","Klasse! ⭐","Sehr gut! 👏","Wow! 🚀","Spitze! 💪","Zauberhaft! ✨","Mega! 🦄"];
 
+/* stufe: tun | erst | rest | legen | ergebnis. Nur das aktive Kästchen trägt das Fragezeichen. */
+function rechenweg(a, zeichen, z, stufe) {
+  const {erst:e, rest:r, zehn} = z, b = e + r;
+  const offen = frage => `<span class="kasten aktiv" id="luecke" data-frage="${frage}">?</span>`;
+  const leer = '<span class="kasten"></span>', voll = (n, art = "") => `<span class="kasten ${art}">${n}</span>`;
+  const nachErst = stufe !== "tun" && stufe !== "erst", nachRest = stufe === "legen" || stufe === "ergebnis" || stufe === "fertig";
+  return `<div class="rweg"><div class="aeste"><i></i><i></i></div>
+    <div class="teile">${nachErst ? voll(e, "teil1") : leer}${stufe === "rest" ? offen(`${b} − ${e} = ?`) : nachRest ? voll(r, "teil2") : leer}</div>
+    <div class="zeile">${a} ${zeichen} ${stufe === "erst" ? offen(`${a} ${zeichen} ? = ${zehn}`) : nachErst ? voll(e, "teil1") : leer} = ${zehn}</div>
+    ${nachRest ? `<div class="zeile">${zehn} ${zeichen} ${voll(r, "teil2")} = ${stufe === "ergebnis" ? offen(`${zehn} ${zeichen} ${r} = ?`) : stufe === "fertig" ? voll(zehn + (zeichen === "+" ? r : -r)) : leer}</div>` : ""}</div>`;
+}
+
+/* Zehnertrick am Rechenstrich wie im Schulbuch: großer Bogen +10, kleiner Bogen zurück. */
+function zahlenstrich(a, stufe, b) {
+  const z = 10 - b, xz = 265 - z * 34;
+  const offen = f => `<span class="kasten aktiv" id="luecke" data-frage="${f}">?</span>`, voll = n => `<span class="kasten">${n}</span>`;
+  const t = (x, y, text, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="17" font-weight="800" fill="#3b2455" ${extra}>${text}</text>`;
+  return `<div class="rweg"><svg class="strich" viewBox="0 0 300 104" aria-label="Rechenstrich">
+    <path d="M10 76H290M35 70v12M${xz} 70v12M265 70v12" stroke="#3b2455" stroke-width="2.5" fill="none"/>
+    <path class="bogen" d="M35 72C80 4 220 4 265 72" stroke="#0f9bb0" stroke-width="3.5" fill="none"/>${t(150, 16, "+10")}${t(35, 98, a)}
+    ${stufe === 2 ? `<path class="bogen" d="M265 72C${265 - z * 7} 46 ${xz + z * 7} 46 ${xz + 1} 68" stroke="#d8434d" stroke-width="3.5" fill="none"/><path d="M${xz - 4} 62l5 10 8-7z" fill="#d8434d"/>${t((265 + xz) / 2, 42, "−" + z)}${t(265, 98, a + 10)}${t(xz, 98, "?")}` : t(265, 98, "?")}</svg>
+    <div class="zeile">${a} + 10 = ${stufe === 1 ? offen(`${a} + 10 = ?`) : voll(a + 10)}</div>
+    ${stufe === 2 ? `<div class="zeile">${a + 10} − ${z} = ${offen(`${a + 10} − ${z} = ?`)}</div>` : ""}</div>`;
+}
+
 /* Jede Aufgabe ist eine Liste von Schritten: {art:"zahl"|"legen"|"essen", frage, ...} */
 function schritte(welt, t) {
   const z = Logik.zerlege(t), {a, b} = t;
@@ -478,28 +593,59 @@ function schritte(welt, t) {
     return {bild, zeigen:true, liste:[{art:"zahl", soll:g, rechnung:`${a} + ${q} = ${ziel}`,
       frage:`Wie viele fehlen von ${a} bis ${ziel}?`, hilfe:`Denk an die verliebten Zahlen: ${a % 10} und wer?`, dazu:farben(g, ORANGE), jubel:`Schachtel voll: ${ziel}! 🎁`}]};
   }
+  if (welt === 7) {
+    const zehnVor = a + 10, zurueck = 10 - b, strich = stufe => zahlenstrich(a, stufe, b), oben = `${a} + ${b} = <span class="kasten" id="oben"></span>`;
+    return {bild, zeigen:false, ohneBild:true, liste:[
+      {art:"zahl", soll:zehnVor, rechnung:oben, eigen:strich(1), frage:`Zuerst 10 vor. Wie viel ist ${a} plus 10?`, hilfe:"Bei plus 10 wird nur der Zehner um eins größer."},
+      {art:"zahl", soll:a + b, rechnung:oben, eigen:strich(2), letzter:true, frage:`Dann ${zurueck} zurück. Wie viel ist ${zehnVor} minus ${zurueck}?`, hilfe:`Zähle von der Zahl ${zurueck} zurück.`, jubel:`${a} plus ${b} gleich ${a + b}`},
+    ]};
+  }
+  if (welt === 8) {
+    const T = b - b % 10, u = b % 10, m = a + T, zm = Logik.zerlege({a:m, b:u, minus:false}), ueber = a % 10 + u > 10;
+    const oben = `${a} + <span class="teiler">${b}</span> = <span class="kasten" id="oben"></span>`;
+    const offen = f => `<span class="kasten aktiv" id="luecke" data-frage="${f}">?</span>`;
+    const zehnerZeile = `<div class="rweg"><div class="zeile">${a} + ${T} = <span class="kasten teil1">${m}</span></div></div>`;
+    const erst = {art:"zahl", soll:m, rechnung:oben, zu:Math.floor(m / 10), einschub:T,
+      eigen:`<div class="rweg"><div class="zeile">${a} + ${T} = ${offen(`${a} + ${T} = ?`)}</div></div>`,
+      frage:`Erst die Zehner dazu. Wie viel ist ${a} plus ${T}?`, hilfe:`Nur die Zehner werden mehr. Die ${a % 10} Einer bleiben.`};
+    const schluss = {art:"zahl", soll:a + b, rechnung:oben, letzter:true, jubel:`${a} plus ${b} gleich ${a + b}`};
+    if (!ueber) return {bild, zeigen:true, liste:[erst, {...schluss, dazu:farben(u, PINK),
+      eigen:`${zehnerZeile}<div class="rweg"><div class="zeile">${m} + ${u} = ${offen(`${m} + ${u} = ?`)}</div></div>`,
+      frage:`Jetzt die Einer. Wie viel ist ${m} plus ${u}?`, hilfe:`Rechne ${m % 10} plus ${u}. Die Zehner bleiben.`}]};
+    const weg = stufe => zehnerZeile + rechenweg(m, "+", zm, stufe);
+    return {bild, zeigen:true, liste:[erst,
+      {art:"zahl", soll:zm.erst, rechnung:oben, eigen:weg("erst"), dazu:farben(zm.erst, ORANGE),
+        frage:`Jetzt die ${u} Einer. Erst bis zum Zehner. Wie viel fehlt von ${m} bis ${zm.zehn}?`, hilfe:`Denk an die verliebten Zahlen: ${m % 10} und wer?`},
+      {art:"zahl", soll:zm.rest, rechnung:oben, eigen:weg("rest"), frage:`Dann zerlegen. Die ${u} teilt sich auf. Was kommt in das zweite Kästchen?`, hilfe:`${u} minus ${zm.erst}.`},
+      {...schluss, eigen:weg("ergebnis"), dazu:farben(zm.rest, PINK), frage:"Jetzt weiterrechnen. Schau auf die letzte Zeile!", hilfe:`${zm.zehn} plus ${zm.rest}.`},
+    ]};
+  }
   const e = z.erst, r = z.rest, zeichen = t.minus ? "−" : "+", term = `${a} ${zeichen} ${b}`;
   const ende = {art:"zahl", soll:z.ergebnis, rechnung:`${term} = ${q}`, frage:`Wie viel ist ${term}?`,
     hilfe:`Erst ${a} ${zeichen} ${e} = ${z.zehn}. Dann noch ${r}: ${z.zehn} ${zeichen} ${r}.`, jubel:`${term} = ${z.ergebnis}`};
+  /* Schreibweise wie in der Schule: oben bleibt die Aufgabe offen, die 7 verzweigt sich, darunter die zwei Zeilen. */
+  const oben = `${a} ${zeichen} <span class="teiler">${b}</span> = <span class="kasten" id="oben"></span>`;
+  const sprung1 = {art:"zahl", soll:e, rechnung:oben, weg_:"erst",
+    frage:t.minus ? `Erst bis zum Zehner. Wie viel musst du von ${a} wegnehmen bis ${z.zehn}?` : `Erst bis zum Zehner. Wie viel fehlt von ${a} bis ${z.zehn}?`,
+    hilfe:t.minus ? `${a} hat ${e} Einer.` : `Denk an die verliebten Zahlen: ${a % 10} und wer?`};
+  const bleibt = {art:"zahl", soll:r, rechnung:oben, weg_:"rest",
+    frage:`Dann zerlegen. Die ${b} teilt sich auf. Was kommt in das zweite Kästchen?`, hilfe:`${b} minus ${e}.`};
+  const sprung2 = {...ende, rechnung:oben, weg_:"ergebnis", letzter:true,
+    frage:`Jetzt weiterrechnen. Schau auf die letzte Zeile!`};
+  const blick = (art) => ({rechnung:oben, weg_:art});
+  for (const q of [sprung1, bleibt, sprung2]) q.zahlen = {a, zeichen, z};
   if (welt === 3 || welt === 6) {
-    const tun = t.minus ? "essen" : "legen", weg = t.minus ? "Nasche" : "Lege";
+    const tun = t.minus ? "essen" : "legen";
     return {bild, zeigen:true, liste:[
-      {art:tun, menge:e, farbe:ORANGE, hand:b, rechnung:term,
-        frage:t.minus ? `${term}. Mampfi will ${b} naschen. Zuerst bis ${z.zehn}: Tippe die letzten Linsen an.` : `${term}. Tippe die neuen Linsen an, bis die Schachtel voll ist.`},
-      {art:"zahl", soll:e, rechnung:`${a} ${zeichen} ${q} = ${z.zehn}`, frage:`Wie viele hast du gebraucht bis ${z.zehn}?`,
-        hilfe:t.minus ? `${a} hat ${e} Einer.` : `Die ${a % 10} ist in die ${e} verliebt.`, zweig:["?", "?"]},
-      {art:tun, menge:r, farbe:PINK, hand:r, rechnung:`${z.zehn} ${zeichen} ${r}`, zweig:[e, r],
-        frage:t.minus ? `Von den ${b} sind noch ${r} übrig. ${weg} sie auch!` : `Von den ${b} sind noch ${r} übrig. ${weg} sie in die neue Schachtel!`},
-      {...ende, zweig:[e, r], rechnung:`${z.zehn} ${zeichen} ${r} = ${q}`, frage:`Und wie viele sind es jetzt?`},
+      {art:tun, menge:e, farbe:ORANGE, hand:b, ...blick("erst"), zahlen:{a, zeichen, z},
+        frage:t.minus ? `${term}. Erst bis zum Zehner. Wie viel musst du von ${a} wegnehmen bis ${z.zehn}? Nasche die Linsen oder wähle die Zahl.` : `${term}. Erst bis zum Zehner. Wie viel fehlt von ${a} bis ${z.zehn}? Lege die Linsen oder wähle die Zahl.`},
+      {...bleibt, ...(t.minus ? {weg:r} : {dazu:farben(r, PINK)})},
+      sprung2,
     ]};
   }
   if (welt === 4) {
     const neuE = t.minus ? {weg:e} : {dazu:farben(e, ORANGE)}, neuR = t.minus ? {weg:r} : {dazu:farben(r, PINK)};
-    return {bild, zeigen:false, liste:[
-      {art:"zahl", soll:e, rechnung:term, zweig:[q, "?"], frage:`Sprung 1: Wie viel von der ${b} brauchst du bis ${z.zehn}?`, hilfe:t.minus ? `${a} hat ${e} Einer.` : `Wer ist in die ${a % 10} verliebt?`, ...neuE},
-      {art:"zahl", soll:r, rechnung:term, zweig:[e, q], frage:`Wie viel bleibt von der ${b} noch übrig?`, hilfe:`${b} sind ${e} und wie viele?`},
-      {...ende, rechnung:`${z.zehn} ${zeichen} ${r} = ${q}`, zweig:[e, r], frage:`Sprung 2: Wie viel ist ${z.zehn} ${zeichen} ${r}?`, ...neuR},
-    ]};
+    return {bild, zeigen:false, liste:[{...sprung1, ...neuE}, bleibt, {...sprung2, ...neuR}]};
   }
   return {bild, zeigen:false, liste:[{...ende, ...(t.minus ? {weg:b} : {dazu:[...farben(e, ORANGE), ...farben(r, PINK)]})}]};
 }
@@ -507,7 +653,9 @@ function schritte(welt, t) {
 function spiel(welt) {
   if (!offen(welt)) return start();
   const bonus = welt === BONUS;
-  const aufgaben = bonus ? Logik.bonusRunde(stand.schwach, Math.random, offen(6)) : Logik.runde(welt, stand.schwach);
+  const aufgaben = bonus ? Logik.bonusRunde(stand.schwach, Math.random, (stand.sterne[6] || 0) > 0) : Logik.runde(welt, stand.schwach, Math.random, stand.letzte[welt]);
+  stand.letzte[welt] = [...(stand.letzte[welt] || []), ...aufgaben.map(Logik.schluessel)].slice(welt === 2 ? -18 : -40);
+  speichern();
   let nr = 0, fehlerRunde = 0, serie = 0, gewonnen = 0;
   const erstesMonster = stand.monster;
   naechste();
@@ -516,16 +664,19 @@ function spiel(welt) {
     if (nr >= aufgaben.length) return fertig();
     const t = aufgaben[nr], s = schritte(t.welt || welt, t);
     const bild = s.bild;
-    let si = 0, sichtbar = s.zeigen, fehlerHier = 0, fehlerAufgabe = 0, getippt = "", gelegt = 0, gesperrt = false;
+    let si = 0, sichtbar = s.zeigen, fehlerHier = 0, fehlerAufgabe = 0, erwischt = false, getippt = "", gelegt = 0, gesperrt = false;
     zeige(`<div class="leiste"><button data-geh="start" aria-label="Zurück">⬅︎</button><div class="fortschritt"><i style="width:${nr / aufgaben.length * 100}%"></i></div><span class="zaehler">🍬 ${stand.bonbons}</span></div>
       ${arena(nr, aufgaben.length, erstesMonster)}
       <div class="lehrer">${eule()}<div class="blase" aria-live="polite"></div></div>
       <div class="karte"><div class="rechnung"></div><div id="zweig"></div><div class="buehne"></div><div class="hand"></div></div><div id="eingabe"></div>`);
     schritt();
+    angriff(welt === 1 ? 20 : welt === 8 ? 90 : 60, () => { erwischt = true; });
 
     function zeichneBild(opt = {}) {
       const b = $(".buehne");
+      if (s.ohneBild) { b.innerHTML = ""; b.style.minHeight = 0; return; }
       if (!sichtbar) { b.innerHTML = `<button id="spick">👀 Bild zeigen</button>`; $("#spick").onclick = () => { sichtbar = true; zeichneBild(); }; return; }
+      if (t.minus) bild.kisten = 0; // leer gegessene Schachteln verschwinden
       b.innerHTML = bildHTML(bild, opt);
       const x = b.querySelector(".essen");
       if (x) x.onclick = () => nimm(s.liste[si]);
@@ -535,7 +686,7 @@ function spiel(welt) {
       const q = s.liste[si];
       getippt = ""; fehlerHier = 0; gelegt = 0; gesperrt = false;
       $(".rechnung").innerHTML = q.rechnung;
-      $("#zweig").innerHTML = q.zweig ? `<div class="zweig">${t.b} → <span>${q.zweig[0]}</span><span>${q.zweig[1]}</span></div>` : "";
+      $("#zweig").innerHTML = q.eigen ? q.eigen : q.zahlen ? rechenweg(q.zahlen.a, q.zahlen.zeichen, q.zahlen.z, q.weg_) : "";
       $(".hand").innerHTML = "";
       $("#eingabe").innerHTML = "";
       tastatur = null;
@@ -546,11 +697,36 @@ function spiel(welt) {
         $(".hand").innerHTML = Array.from({length:q.hand}, (_, i) => `<button class="bonbonknopf" aria-label="Bonbon legen"><div class="bonbon" style="--f:${q.farbe}"></div></button>`).join("");
         app.querySelectorAll(".bonbonknopf").forEach(k => k.onclick = () => { if (gelegt < q.menge) { k.remove(); nimm(q); } });
       } else if (q.art === "zahl") tasten(q);
+      if (q.art !== "zahl") direktwahl(q);
+    }
+
+    /* Statt einzeln anzutippen: gleich die passende Zahl wählen. */
+    function direktwahl(q) {
+      $("#eingabe").innerHTML = `<p class="oder">oder wähle die Zahl:</p><div class="direkt">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-n="${n}">${n}</button>`).join("")}</div>`;
+      let gewaehlt = false;
+      const waehle = n => {
+        if (gesperrt || gewaehlt) return;
+        if (n !== q.menge - gelegt) {
+          fehlerAufgabe++; fehlerRunde++; serie = 0; stand.fehler++; speichern(); TON.nein();
+          const mo = $(".ziel"); mo.classList.remove("kichert"); void mo.offsetWidth; mo.classList.add("kichert");
+          return sag(t.minus ? "Fast! Schau, wie viele Linsen weg müssen." : "Fast! Zähle die freien Plätze in der Schachtel.");
+        }
+        gewaehlt = true;
+        const eine = () => {
+          if (gelegt >= q.menge) return;
+          app.querySelector(".bonbonknopf")?.remove();
+          nimm(q); spaeter(140, eine);
+        };
+        eine();
+      };
+      app.querySelectorAll("[data-n]").forEach(k => k.onclick = () => waehle(Number(k.dataset.n)));
+      tastatur = e => { if (/^[1-9]$/.test(e.key)) waehle(Number(e.key)); };
     }
 
     function nimm(q) {
       if (gesperrt || gelegt >= q.menge) return;
       gelegt++;
+      if (q.weg_ === "erst") $("#luecke").textContent = gelegt; // das Kästchen "14 + ? = 20" zählt mit
       if (q.art === "legen") bild.f.push(q.farbe); else bild.f.pop();
       TON.plopp();
       const voll = bild.f.length % 10 === 0;
@@ -601,22 +777,31 @@ function spiel(welt) {
         return;
       }
       gesperrt = true; stand.richtig++;
-      if (q.dazu) { bild.f.push(...q.dazu); sichtbar = true; }
-      if (q.weg) { bild.f.length -= q.weg; sichtbar = true; }
-      const l = $("#luecke"); if (l) l.textContent = q.soll;
-      zeichneBild({neu:q.dazu ? bild.f.length - 1 : -1, glanz:bild.f.length % 10 === 0 ? bild.f.length / 10 - 1 : -1});
+      if (q.einschub) { bild.f.splice(Math.floor(t.a / 10) * 10, 0, ...farben(q.einschub, ORANGE)); bild.zu = q.zu; } // ganze Zehnerschachteln dazu
+      const zeigen = () => zeichneBild({neu:q.dazu ? bild.f.length - 1 : -1, glanz:bild.f.length % 10 === 0 ? bild.f.length / 10 - 1 : -1});
+      const l = $("#luecke"); if (l) { l.textContent = q.soll; l.dataset.ok = "1"; } // angenommen
+      if (q.letzter) $("#oben").textContent = q.soll;
+      // Die Linsen wandern von selbst, eine nach der anderen
+      const neue = q.dazu ? [...q.dazu] : [];
+      let wegNehmen = q.weg || 0, dauer = 0;
+      if (neue.length || wegNehmen) sichtbar = true;
+      zeigen();
+      while (neue.length || wegNehmen) {
+        const f = neue.shift(); if (!f) wegNehmen--;
+        spaeter(dauer += 130, () => { if (f) bild.f.push(f); else bild.f.pop(); TON.plopp(); zeigen(); });
+      }
       TON.gut();
-      if (si < s.liste.length - 1) { lob("👍"); spaeter(900, weiter); }
-      else { weiter(); spaeter(200, () => sag(q.jubel)); }
+      if (si < s.liste.length - 1) { lob("👍"); spaeter(900 + dauer, weiter); }
+      else spaeter(dauer, () => { weiter(); spaeter(200, () => sag(q.jubel)); });
     }
 
     function weiter() {
       si++;
       if (si < s.liste.length) return schritt();
       gesperrt = true; tastatur = null;
-      serie = fehlerAufgabe ? 0 : serie + 1;
-      const plus = fehlerAufgabe ? 1 : serie >= 3 ? 3 : 2;
-      stand.bonbons += plus; gewonnen += plus; stand.punkte += fehlerAufgabe ? 5 : 10 * Math.min(serie, 5);
+      serie = fehlerAufgabe || erwischt ? 0 : serie + 1; // erwischt kostet nur den Bonus, keine Sterne
+      const plus = fehlerAufgabe || erwischt ? 1 : serie >= 3 ? 3 : 2;
+      stand.bonbons += plus; gewonnen += plus; stand.punkte += fehlerAufgabe || erwischt ? 5 : 10 * Math.min(serie, 5);
       const p = Logik.partner(t);
       if (!fehlerAufgabe && stand.schwach[p]) stand.schwach[p]--;
       stand.monster++; schiesse();
@@ -631,9 +816,10 @@ function spiel(welt) {
   function fertig() {
     const st = Logik.sterne(fehlerRunde, aufgaben.length);
     const neuerPokal = !bonus && st === 3 && (stand.sterne[welt] || 0) < 3;
-    const neuFrei = st >= 2 && welt < 6 && !offen(welt + 1);
+    const neuFrei = false; // alle Welten sind offen
     if (!bonus) stand.sterne[welt] = Math.max(stand.sterne[welt] || 0, st);
     stand.runden++;
+    if (!bonus) stand.zuletzt = welt;
     stand.heute = heuteRunden() + 1; stand.tag = heute();
     const tagespokal = stand.heute === 3;
     if (tagespokal) stand.tagespokale++;
@@ -647,13 +833,142 @@ function spiel(welt) {
       <p>👾 ${aufgaben.length} Monster verjagt!<br>+${gewonnen} 🍬 für Mampfi${sticker ? `<br>Neuer Sticker: <span style="font-size:2.6rem">${sticker}</span>` : ""}</p>
       ${neuerPokal ? "<p>🏆 Neuer Welten-Pokal!</p>" : ""}${neuFrei ? `<p><b>🔓 Neue Welt: ${Logik.WELTEN[welt].name}</b></p>` : ""}
       ${tagespokal ? "<p>Für heute hast du super geübt. Mampfi freut sich auf morgen! 💤</p>" : ""}</div>
-      ${st >= 2 && welt < 6 ? `<button class="gross" data-spiel="${welt + 1}">Weiter: ${Logik.WELTEN[welt].name} ▶︎</button><p></p><button style="width:100%" data-spiel="${welt}">🔁 Nochmal</button>`
+      ${st >= 2 && !bonus ? `<button class="gross" data-spiel="${nach(welt)}">Weiter: ${welt_(nach(welt)).name} ▶︎</button><p></p><button style="width:100%" data-spiel="${welt}">🔁 Nochmal</button>`
         : bonus ? bonusKnopf("gross") : `<button class="gross" data-spiel="${welt}">🔁 Noch eine Runde</button>`}
-      ${bonus ? "" : "<p></p>" + bonusKnopf()}
+      ${bonus ? "" : "<p></p>" + bonusKnopf()}${endKnopf()}
       <p></p><button style="width:100%" data-geh="start">🏠 Zur Karte</button>`);
     TON.pokal(); konfetti(200); spaeter(900, () => konfetti(120));
     sprich(st === 1 ? "Gut geübt! Gleich noch eine Runde?" : "Sehr gut gemacht! Du bist spitze!");
   }
+}
+
+/* Endspiel: nach allen sechs Welten. Pfeiltasten (oder Knöpfe) bewegen, Leertaste schießt. */
+const endOffen = () => stand.runden > 0; // nach jeder beendeten Runde, auch mit Fehlern
+const endKnopf = () => endOffen() ? '<button class="gross" data-geh="endspiel" style="background:#d8434d;margin-top:10px">🐲 Endspiel: Besiege das Riesenmonster!</button>' : "";
+function endspiel(test) {
+  if (!endOffen() && !test) return start();
+  zeige(`${kopf("Endspiel")}<canvas id="feld" style="touch-action:none;margin:0 auto;width:min(100%, calc((100vh - 170px) * .8));border-radius:20px;background:linear-gradient(#1d1140,#6a3cc4);display:block"></canvas>
+    <p style="text-align:center;font-weight:800">👆 Finger aufs Feld legen und ziehen. Die Kanone schießt von selbst.</p>
+    <p style="text-align:center;opacity:.6;font-size:.85rem">Am Computer: Pfeiltasten und Leertaste</p>`);
+  sprich("Endspiel! Bewege die Kanone und schieß auf das Riesenmonster.");
+  const c = $("#feld"), g = c.getContext("2d"), B = 400, H = 500, dichte = window.devicePixelRatio || 1;
+  c.width = B * dichte; c.height = H * dichte; c.style.aspectRatio = `${B}/${H}`; g.scale(dichte, dichte);
+  const wer = stand.monster + stand.endsiege * 3; // jedes Mal ein anderes Tier
+  const bilder = [0, 1, 2].map(stimmung => { const i = new Image();
+    i.src = "data:image/svg+xml," + encodeURIComponent(monster(wer, true, stimmung).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '));
+    return i; });
+  let gebruellt = 0;
+  const LEBEN = 12, gedrueckt = {};
+  let leben = LEBEN, x = B / 2, mx = 80, my = 90, rx = 1, ry = .7, kurs = 2, kugeln = [], schleim = [], laden_ = 0, blitz = 0, vorher = 0, wurf = 2, benommen = 0, finger = null;
+  const meine = lauf;
+  const feuer = () => { if (leben > 0 && laden_ <= 0 && benommen <= 0) { laden_ = .3; kugeln.push({x, y:H - 66}); klang([900,500], .07, "square"); } };
+  // Finger (oder Maus) ziehen: die Kanone folgt und schießt, solange der Finger liegt
+  const wohin = e => { const r = c.getBoundingClientRect(); finger = (e.clientX - r.left) / r.width * B; };
+  c.onpointerdown = e => { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (x) {} wohin(e); feuer(); };
+  c.onpointermove = e => { if (finger !== null) wohin(e); };
+  c.onpointerup = c.onpointercancel = () => { finger = null; };
+  tastatur = e => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (["ArrowLeft", "ArrowRight"].includes(k)) { e.preventDefault(); gedrueckt[k] = true; }
+    if (e.key === " ") { e.preventDefault(); feuer(); }
+  };
+  const los = e => { gedrueckt[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; if (meine !== lauf) document.removeEventListener("keyup", los); };
+  document.addEventListener("keyup", los);
+  function bildschritt(zeit) {
+    if (meine !== lauf) return;
+    const dt = Math.min(.05, (zeit - vorher) / 1000 || 0); vorher = zeit;
+    benommen -= dt;
+    if (benommen <= 0) {
+      x = Math.max(34, Math.min(B - 34, x + ((gedrueckt.ArrowRight ? 1 : 0) - (gedrueckt.ArrowLeft ? 1 : 0)) * 260 * dt));
+      if (finger !== null) { x += Math.max(-700 * dt, Math.min(700 * dt, Math.max(34, Math.min(B - 34, finger)) - x)); feuer(); }
+    }
+    // Das Monster wirft Schleim in Richtung Kanone
+    wurf -= dt;
+    if (wurf <= 0 && leben > 0) { // je trauriger, desto mehr Kugeln und desto öfter
+      const trauer = leben > LEBEN * 2 / 3 ? 0 : leben > LEBEN / 3 ? 1 : 2, ziel = Math.max(-90, Math.min(90, (x - mx) * .6));
+      wurf = [2, 1.7, 1.5][trauer];
+      for (let i = 0; i <= trauer; i++) schleim.push({x:mx, y:my + 45, vx:ziel + (i - trauer / 2) * 95});
+      klang([180,120], .08, "sine");
+    }
+    schleim = schleim.filter(k => {
+      k.y += 170 * dt; k.x += k.vx * dt;
+      if (Math.hypot(k.x - x, k.y - (H - 30)) < 30) { benommen = 1; klang([300,200,150], .1); return false; }
+      return k.y < H + 20;
+    });
+    // Das Monster fliegt kreuz und quer durchs Feld und wechselt ab und zu die Richtung
+    const tempo = 85 + (LEBEN - leben) * 10;
+    if ((kurs -= dt) <= 0) { kurs = 1 + Math.random() * 1.5; const w = Math.random() * Math.PI * 2; rx = Math.cos(w); ry = Math.sin(w); }
+    mx += rx * tempo * dt; my += ry * tempo * dt;
+    if (mx > B - 55) rx = -Math.abs(rx); if (mx < 55) rx = Math.abs(rx);
+    if (my > H * .55) ry = -Math.abs(ry); if (my < 80) ry = Math.abs(ry);
+    laden_ -= dt; blitz -= dt;
+    kugeln.forEach(k => { k.x += k.vx * dt; k.y += k.vy * dt; });
+    kugeln = kugeln.filter(k => {
+      if (Math.hypot(k.x - mx, k.y - my) < 50) { leben--; blitz = .15;
+        if (zeit - gebruellt > 450 || leben <= 0) { gebruellt = zeit; bruellen(1 - leben / LEBEN); } else klang([200,100], .1, "sawtooth");
+        return false; }
+      return k.y > -20 && k.x > -20 && k.x < B + 20;
+    });
+    g.clearRect(0, 0, B, H);
+    g.fillStyle = "#ffffff33"; g.fillRect(20, 12, B - 40, 12);
+    g.fillStyle = "#ffd23f"; g.fillRect(20, 12, (B - 40) * Math.max(0, leben) / LEBEN, 12);
+    const bild = bilder[leben > LEBEN * 2 / 3 ? 0 : leben > LEBEN / 3 ? 1 : 2];
+    if (bild.complete && leben > 0) { g.globalAlpha = blitz > 0 ? .4 : 1; g.drawImage(bild, mx - 55, my - 55 + Math.sin(zeit / 250) * 5, 110, 110); g.globalAlpha = 1; }
+    g.fillStyle = "#ff8a1f";
+    for (const k of kugeln) { g.beginPath(); g.arc(k.x, k.y, 8, 0, 7); g.fill(); }
+    g.fillStyle = "#7ddf64";
+    for (const k of schleim) { g.beginPath(); g.arc(k.x, k.y, 10, 0, 7); g.fill(); }
+    g.save(); g.translate(x, H - 24);
+    g.fillStyle = "#ff5fa2"; g.fillRect(-11, -42, 22, 40);
+    g.fillStyle = "#ffd23f"; g.fillRect(-14, -44, 28, 8);
+    g.restore();
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(x, H - 24, 22, 0, 7); g.fill();
+    g.fillStyle = "#33224d"; g.beginPath(); g.arc(x, H - 24, 9, 0, 7); g.fill();
+    if (benommen > 0) { g.font = "24px sans-serif"; g.textAlign = "center"; g.fillText("💫", x, H - 74); }
+    if (leben <= 0) return sieg();
+    requestAnimationFrame(bildschritt);
+  }
+  function sieg() {
+    stand.endsiege++; speichern(); TON.pokal(); konfetti(250);
+    spaeter(700, () => {
+      zeige(`${kopf("Gewonnen!")}<div class="karte" style="text-align:center">${pokal()}<h2>Du hast das Riesenmonster besiegt!</h2><p>Du bist eine echte Zehner-Meisterin. 🏆</p></div>
+        <button class="gross" id="erklaer">🗣️ Weiter: Erklär mal!</button><p></p>${test ? '<button style="width:100%" id="nochmalEnde">🔁 Nochmal</button><p></p>' : ""}<button style="width:100%" data-geh="start">🏠 Zur Karte</button>`);
+      $("#erklaer").onclick = erklaeren;
+      if (test) $("#nochmalEnde").onclick = () => endspiel(true);
+      konfetti(200); sprich("Du hast das Riesenmonster besiegt! Du bist eine echte Zehner-Meisterin.");
+    });
+  }
+  window.ZZ_END = {treffer:() => { leben = 0; }, lage:() => ({x, mx, my})}; // nur für den Test
+  requestAnimationFrame(bildschritt);
+}
+
+/* Sie ist die Lehrerin: laut erklären, Ergebnis eintippen, dann den Weg vergleichen. */
+function erklaeren() {
+  const gross = stand.zuletzt === 8, t = Logik.aufgabe(gross ? 8 : 3, 3, stand.schwach);
+  const soll = t.a + t.b, T = t.b - t.b % 10, start_ = t.a + T, u = t.b - T, z = Logik.zerlege({a:start_, b:u, minus:false});
+  const naechste = nach(stand.zuletzt);
+  zeige(`${kopf("Erklär mal!")}<div class="lehrer">${eule()}<div class="blase" aria-live="polite"></div></div>
+    <div class="karte"><div class="rechnung">${t.a} + ${t.b} = <span class="luecke" id="luecke">?</span></div><div id="losung"></div></div>
+    <div class="tasten">${[1,2,3,4,5,6,7,8,9,0].map(n => `<button data-z="${n}">${n}</button>`).join("")}<button class="weg">⌫</button><button class="ok">Fertig ✓</button></div>`);
+  sag("Jetzt bist du die Lehrerin! Erklär laut, wie du rechnest. Dann tippe das Ergebnis ein.");
+  let getippt = "", geloest = false;
+  const zeigeZahl = () => { $("#luecke").textContent = getippt || "?"; };
+  const tippe = n => { if (!geloest && getippt.length < 2) { getippt += n; zeigeZahl(); } };
+  const loesche = () => { if (!geloest) { getippt = getippt.slice(0, -1); zeigeZahl(); } };
+  const pruefe = () => {
+    if (geloest || !getippt) return;
+    if (Number(getippt) !== soll) { getippt = ""; zeigeZahl(); TON.nein(); return sag("Fast! Erklär es noch einmal Schritt für Schritt."); }
+    geloest = true; tastatur = null; TON.gut(); konfetti(90);
+    const k = n => `<span class="kasten">${n}</span>`;
+    $("#losung").innerHTML = `<div class="rweg">${T ? `<div class="zeile">${t.a} + ${T} = ${k(start_)}</div>` : ""}
+      <div class="zeile">${start_} + ${k(z.erst)} = ${z.zehn}</div><div class="zeile">${z.zehn} + ${k(z.rest)} = ${k(soll)}</div></div>`;
+    $(".tasten").outerHTML = `<button class="gross" data-spiel="${naechste}">▶︎ Nächste Aufgabe: ${Logik.WELTEN[naechste - 1].name}</button><p></p><button style="width:100%" data-geh="start">🏠 Zur Karte</button>`;
+    sag("Super erklärt! Vergleiche deinen Weg.");
+  };
+  app.querySelectorAll("[data-z]").forEach(k => k.onclick = () => tippe(k.dataset.z));
+  $(".weg").onclick = loesche; $(".ok").onclick = pruefe;
+  tastatur = e => { if (/^[0-9]$/.test(e.key)) tippe(e.key); else if (e.key === "Backspace") loesche(); else if (e.key === "Enter") { e.preventDefault(); pruefe(); } };
+  window.ZZ_ERKLAER = soll; // nur für den Test
 }
 
 function laden() {
@@ -692,25 +1007,29 @@ function eltern(sicher = false) {
   <p>Lieber 10 Minuten täglich als eine Stunde am Wochenende. Nach 3 Runden gibt es den Tagespokal.</p></div>
   <div class="karte"><p><button id="ton">${stand.ton ? "🔊 Töne an" : "🔇 Töne aus"}</button> <button id="stimme">${stand.stimme ? "🗣️ Vorlesen an" : "🤫 Vorlesen aus"}</button></p>
   <p><small>Stimme: Voxtral TTS von Mistral AI (CC BY-NC 4.0, nicht kommerziell)</small></p>
-  <p><button id="alles">${stand.alles ? "🔓 Alle Welten offen" : "🔒 Welten nacheinander"}</button></p>
+  <p><button id="tempo">🗣️ Sprechtempo: ${stand.sprechtempo > .95 ? "normal" : stand.sprechtempo > .82 ? "ruhig" : "sehr ruhig"}</button></p>
+  <p><button id="uhr">${stand.uhr ? "⏱️ Monster greifen an" : "🐢 Ohne Zeitdruck"}</button></p>
+  <p><button id="endtest">🐲 Endspiel spielen</button></p>
   <p><button id="reset">${sicher ? "Wirklich alles löschen? Nochmal tippen" : "Spielstand löschen"}</button></p></div>`);
-  for (const k of ["ton", "stimme", "alles"]) $("#" + k).onclick = () => { stand[k] = !stand[k]; speichern(); eltern(); };
+  for (const k of ["ton", "stimme", "uhr"]) $("#" + k).onclick = () => { stand[k] = !stand[k]; speichern(); eltern(); };
+  $("#tempo").onclick = () => { stand.sprechtempo = stand.sprechtempo > .95 ? .88 : stand.sprechtempo > .82 ? .78 : 1; speichern(); eltern(); sprich("Erst bis zum Zehner, dann der Rest."); };
+  $("#endtest").onclick = () => endspiel(true);
   $("#reset").onclick = () => { if (!sicher) return eltern(true); stand = neuerStand(); speichern(); start(); };
 }
 
-const ZIELE = {start, schule:() => schule(0), laden, album, eltern:() => eltern()};
+const ZIELE = {start, endspiel, schule:() => schule(0), laden, album, eltern:() => eltern()};
 app.addEventListener("click", e => {
   const k = e.target.closest("[data-geh],[data-spiel]");
   if (!k || k.disabled) return;
   if (k.dataset.geh) ZIELE[k.dataset.geh]();
-  else if (!stand.schule) schule(0);   // beim allerersten Mal erklärt Ella zuerst
+  else if (!stand.schule && k.classList.contains("gross")) schule(0);   // der große Knopf führt beim ersten Mal zu Ella
   else spiel(Number(k.dataset.spiel));
 });
 document.addEventListener("keydown", e => { if (tastatur && !e.metaKey && !e.ctrlKey) tastatur(e); });
 
 start();
 
-window.ZZ = {schritte, LEKTION, saetze, kennung}; // für tools/texte.mjs
+window.ZZ = {schritte, LEKTION, saetze, kennung, monster}; // für tools/texte.mjs
 
 /* Alle Aufnahmen in Ruhe im Hintergrund speichern, damit Ella auch ohne Internet spricht. */
 async function stimmeSpeichern() {
