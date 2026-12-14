@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zehner-Monsterjagd</title>
+<title>Mathe-Arcade</title>
 <meta name="claude:search" content="Zehner-Monsterjagd ist ein deutsches Lernspiel für Kinder zum Rechnen über den Zehner. Man legt Schokolinsen in Zehnerschachteln und verjagt mit richtigen Antworten lustige Monster mit einer Bonbonkanone. Eine Eule erklärt den Rechenweg, dazu gibt es Sterne, Pokale und Sticker.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Monsterjagd">
+<meta name="apple-mobile-web-app-title" content="Mathe-Arcade">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{--tinte:#3b2455;--rosa:#ff5fa2;--lila:#7b4dd8;--gelb:#ffd23f;--gruen:#2fbf71;--karte:#fff;--blau:#2f8fff;--orange:#ff8a1f}
@@ -136,6 +136,7 @@ p{line-height:1.45;margin:6px 0}
 @media (min-width:700px) and (min-height:900px){#app{zoom:1.2}} /* iPad hochkant */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
+<link rel="stylesheet" href="arcade/arcade.css">
 </head>
 <body>
 <canvas id="konfetti"></canvas>
@@ -166,7 +167,7 @@ const Logik = (() => {
 
   function aufgabe(welt, nr, schwach = {}, r = Math.random) {
     // Die ersten Aufgaben bleiben bis 20, danach geht es auch in höhere Zehner.
-    const zehner = welt === 1 ? 0 : nr < 3 ? 1 : zufall(1, welt >= 4 ? 7 : 3, r);
+    const zehner = welt === 1 ? 0 : nr < 3 ? 1 : zufall(1, Math.min(api.maxZehner, welt >= 4 ? 7 : 3), r);
     if (welt === 1) return {a: waehleEiner(schwach, r, [1,2,3,4,5,6,7,8,9]), b: 0, minus: false};
     if (welt === 2) return {a: zehner * 10 + waehleEiner(schwach, r, [1,2,3,4,5,6,7,8,9]), b: 0, minus: false};
     if (welt === 7) { const b = nr % 2 ? 8 : 9; return {a: zehner * 10 + waehleEiner(schwach, r, b === 8 ? [3,4,5,6,7,8,9] : [2,3,4,5,6,7,8,9]), b, minus: false}; }
@@ -182,12 +183,18 @@ const Logik = (() => {
     return minus ? {a: a + b, b, minus} : {a, b, minus};
   }
 
-  /* Freiwillige Zusatzrunde: abwechselnd Aufteilen (3) und Rechnen (5), Minus erst wenn Welt 6 offen ist. */
-  function bonusRunde(schwach = {}, r = Math.random, mitMinus = false) {
-    return Array.from({length:6}, (_, i) => {
-      const welt = mitMinus && i === 5 ? 6 : i % 2 ? 5 : 3;
-      return {...aufgabe(welt, Math.min(i, 4), schwach, r), welt};
-    });
+  /* Freiwillige Zusatzrunde: 10 bunt gemischte Aufgaben aller Typen (ohne verliebte Zahlen), Minus erst wenn geschafft. */
+  function bonusRunde(schwach = {}, r = Math.random, mitMinus = false, an = [2, 3, 4, 5, 6, 7, 8]) {
+    const arten = [2, 3, 4, 5, 8, 7, 6].filter(w => an.includes(w) && (w !== 6 || mitMinus));
+    if (!arten.length) arten.push(5);
+    for (let i = arten.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arten[i], arten[j]] = [arten[j], arten[i]]; }
+    const liste = [], da = new Set();
+    for (let i = 0; i < 10; i++) {
+      const welt = arten[i % arten.length]; let t;
+      for (let v = 0; v < 40; v++) { t = aufgabe(welt, 2 + i % 3, schwach, r); if (!da.has(schluessel(t))) break; }
+      da.add(schluessel(t)); liste.push({...t, welt});
+    }
+    return liste;
   }
 
   const schluessel = t => `${t.a},${t.b},${t.minus ? 1 : 0}`;
@@ -221,11 +228,16 @@ const Logik = (() => {
 
   const sterne = (fehler, anzahl) => fehler <= Math.ceil(anzahl * 0.15) ? 3 : fehler <= Math.ceil(anzahl * 0.45) ? 2 : 1;
 
-  return {zufall, WELTEN, AUFGABEN_JE_RUNDE, schluessel, aufgabe, runde, bonusRunde, zerlege, partner, sterne};
+  const api = {maxZehner:7, zufall, WELTEN, AUFGABEN_JE_RUNDE, schluessel, aufgabe, runde, bonusRunde, zerlege, partner, sterne};
+  return api;
 })();
 </script>
 
 <script src="stimme.js"></script>
+<script src="arcade/geld.js"></script>
+<script src="arcade/spiele.js"></script>
+<script src="arcade/arcade.js"></script>
+<script src="arcade/abgleich.js"></script>
 <script>
 (() => {
 "use strict";
@@ -246,7 +258,7 @@ const neuerStand = () => ({bonbons:0, punkte:0, sterne:{}, sticker:0, runden:0, 
   schwach:{}, richtig:0, fehler:0, monster:0, uhr:false, zuletzt:3, letzte:{}, sprechtempo:1, endsiege:0, gekauft:[], an:[], ton:true, stimme:true, alles:false, schule:false});
 let stand = neuerStand();
 try { stand = Object.assign(neuerStand(), JSON.parse(localStorage.getItem(SCHLUESSEL) || "{}")); } catch (e) {}
-const speichern = () => { try { localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); } catch (e) {} };
+const speichern = () => { try { stand.geaendert = Date.now(); localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); } catch (e) {} globalThis.Abgleich?.geaendert(); };
 const heute = () => new Date().toLocaleDateString("de-DE");
 const heuteRunden = () => stand.tag === heute() ? stand.heute : 0;
 
@@ -505,23 +517,27 @@ const bonusKnopf = (klasse = "bonus") => offen(BONUS) ? `<button class="${klasse
 
 /* Lernweg: erst Plus, Minus zum Schluss. Nach der letzten Welt geht es beim Aufteilen weiter. */
 const WEG = [1, 2, 3, 4, 5, 8, 7, 6];
-const nach = id => WEG[WEG.indexOf(id) + 1] || 3;
+const weg = () => WEG.filter(id => Arcade.einstellungen().welten.includes(id));
+const nach = id => { const l = weg(); return l[l.indexOf(id) + 1] ?? (l.includes(3) && id !== 3 ? 3 : l[0]); };
 const welt_ = id => Logik.WELTEN[id - 1];
 
 function start() {
-  const naechste = welt_(stand.runden ? nach(stand.zuletzt) : 1);
+  Arcade.sperren();
+  const l = weg(), naechste = welt_(stand.runden && l.includes(nach(stand.zuletzt)) ? nach(stand.zuletzt) : l[0]);
   const h = heuteRunden();
   zeige(`<div class="leiste"><span class="zaehler">🍬 ${stand.bonbons}</span><span class="zaehler">⭐ ${Object.values(stand.sterne).reduce((a, b) => a + b, 0)}/${Logik.WELTEN.length * 3}</span><span class="zaehler">💎 ${stand.punkte}</span></div>
-  <h1>Zehner-Monsterjagd</h1>
+  <h1></h1>
   <div class="figuren">${eule()}${mampfi()}</div>
   <p style="text-align:center;font-weight:800">${h >= 3 ? "🏆 Tagespokal geschafft! Toll gemacht." : "Heute: " + "🟢".repeat(h) + "⚪️".repeat(3 - h) + " bis zum Tagespokal"}</p>
-  <button class="gross" data-spiel="${naechste.id}">▶︎ Spielen: ${naechste.name}</button>
-  ${bonusKnopf()}
-  <div class="menue"><button data-geh="schule">🦉 Schule</button><button data-geh="laden">🛍️ Mampfi</button><button data-geh="album">🏆 Schätze</button></div>
-  <div class="karte welten">${WEG.map(welt_).map((w, i) => `<button class="welt" data-spiel="${w.id}" ${offen(w.id) ? "" : "disabled"}>
+  <button class="gross" data-spiel="${naechste.id}">🧮 Mathematik spielen: ${naechste.name}</button>
+  ${Arcade.startOben()}
+  <div class="karte welten">${l.map(welt_).map((w, i) => `<button class="welt" data-spiel="${w.id}">
     <span class="nr" style="background:${w.farbe}">${i + 1}</span><span>${w.name}<small>${w.info}</small></span>
     <span class="st">${"★".repeat(stand.sterne[w.id] || 0)}${"☆".repeat(3 - (stand.sterne[w.id] || 0))}</span></button>`).join("")}</div>
-  <div style="text-align:center"><button data-geh="eltern">Für Eltern</button><p style="opacity:.55;font-size:.8rem">Version 5.1 · ${location.protocol === "file:" ? "lokal auf diesem Gerät" : "online"}</p></div>`);
+  ${bonusKnopf()}
+  ${Arcade.startUnten()}
+  <p style="opacity:.55;font-size:.8rem;text-align:center">Version 5.2 · ${location.protocol === "file:" ? "lokal auf diesem Gerät" : "online"}</p>`);
+  $("h1").textContent = Arcade.einstellungen().name;
 }
 
 /* ---------- Animierte Schule ---------- */
@@ -658,10 +674,11 @@ function schritte(welt, t) {
 function spiel(welt) {
   if (!offen(welt)) return start();
   const bonus = welt === BONUS;
-  const aufgaben = bonus ? Logik.bonusRunde(stand.schwach, Math.random, (stand.sterne[6] || 0) > 0) : Logik.runde(welt, stand.schwach, Math.random, stand.letzte[welt]);
+  const aufgaben = bonus ? Logik.bonusRunde(stand.schwach, Math.random, (stand.sterne[6] || 0) > 0, Arcade.einstellungen().welten) : Logik.runde(welt, stand.schwach, Math.random, stand.letzte[welt]);
   stand.letzte[welt] = [...(stand.letzte[welt] || []), ...aufgaben.map(Logik.schluessel)].slice(welt === 2 ? -18 : -40);
   speichern();
   let nr = 0, fehlerRunde = 0, serie = 0, gewonnen = 0;
+  const runde = Arcade.neueRunde();
   const erstesMonster = stand.monster;
   naechste();
 
@@ -811,7 +828,9 @@ function spiel(welt) {
       if (!fehlerAufgabe && stand.schwach[p]) stand.schwach[p]--;
       stand.monster++; schiesse();
       speichern();
-      lob(serie >= 3 ? `${serie}× in Folge! 🔥` : LOB[Logik.zufall(0, LOB.length - 1)]);
+      const gold = Arcade.aufgabe(`${runde}:${nr}`, {welt:t.welt || welt, fehler:fehlerAufgabe > 0});
+      lob(serie >= 3 ? `${serie}× in Folge! 🔥` : gold.startsWith("+") ? `${LOB[Logik.zufall(0, LOB.length - 1)]} ${gold}` : LOB[Logik.zufall(0, LOB.length - 1)]);
+      if (gold && !gold.startsWith("+")) sag("Das Höchste für diese Woche ist erreicht. Du kannst trotzdem weiter spielen und rechnen.");
       $(".zaehler").textContent = "🍬 " + stand.bonbons;
       nr++;
       spaeter(1900, () => wennStill(naechste, 2500));
@@ -830,6 +849,7 @@ function spiel(welt) {
     if (tagespokal) stand.tagespokale++;
     const sticker = stand.sticker < STICKER.length ? STICKER[stand.sticker++] : null;
     speichern();
+    Arcade.ticket();
     zeige(`${kopf("Geschafft!")}
       <div class="karte" style="text-align:center">
       <div class="sterne">${[1,2,3].map(i => i <= st ? `<b style="animation-delay:${i * .35}s">★</b>` : "☆").join("")}</div>
@@ -840,7 +860,7 @@ function spiel(welt) {
       ${tagespokal ? "<p>Für heute hast du super geübt. Mampfi freut sich auf morgen! 💤</p>" : ""}</div>
       ${st >= 2 && !bonus ? `<button class="gross" data-spiel="${nach(welt)}">Weiter: ${welt_(nach(welt)).name} ▶︎</button><p></p><button style="width:100%" data-spiel="${welt}">🔁 Nochmal</button>`
         : bonus ? bonusKnopf("gross") : `<button class="gross" data-spiel="${welt}">🔁 Noch eine Runde</button>`}
-      ${bonus ? "" : "<p></p>" + bonusKnopf()}${endKnopf()}
+      ${bonus ? "" : "<p></p>" + bonusKnopf()}<p></p>${Arcade.nachRunde()}
       <p></p><button style="width:100%" data-geh="start">🏠 Zur Karte</button>`);
     TON.pokal(); konfetti(200); spaeter(900, () => konfetti(120));
     sprich(st === 1 ? "Gut geübt! Gleich noch eine Runde?" : "Sehr gut gemacht! Du bist spitze!");
@@ -849,19 +869,17 @@ function spiel(welt) {
 
 /* Endspiel: nach allen sechs Welten. Pfeiltasten (oder Knöpfe) bewegen, Leertaste schießt. */
 const endOffen = () => stand.runden > 0; // nach jeder beendeten Runde, auch mit Fehlern
-const endKnopf = () => endOffen() ? '<button class="gross" data-geh="endspiel" style="background:#d8434d;margin-top:10px">🐲 Endspiel: Besiege das Riesenmonster!</button>' : "";
-function endspiel(test) {
-  if (!endOffen() && !test) return start();
-  zeige(`${kopf("Endspiel")}<canvas id="feld" style="touch-action:none;margin:0 auto;width:100%;border-radius:20px;background:linear-gradient(#1d1140,#6a3cc4);display:block"></canvas>
+function endspiel(test, mini) {
+  if (!endOffen() && !test && !mini) return start();
+  zeige(`${kopf(mini ? "Monsterjagd" : "Endspiel")}${mini ? '<div class="uhr"><i></i><b></b></div>' : ""}<canvas id="feld" style="touch-action:none;margin:0 auto;width:100%;border-radius:20px;background:linear-gradient(#1d1140,#6a3cc4);display:block"></canvas>
     <div id="steuer"><button id="knall" aria-label="Schießen">🔥</button><div id="lenk">👉 Hier ziehen</div></div>
     <p style="text-align:center;opacity:.6;font-size:.85rem">Links tippen: schießen. Rechts ziehen: lenken. (Computer: Leertaste und Pfeile)</p>`);
   sprich("Endspiel! Bewege die Kanone und schieß auf das Riesenmonster.");
   const c = $("#feld"), g = c.getContext("2d"), B = 400, H = 500, dichte = window.devicePixelRatio || 1;
   c.width = B * dichte; c.height = H * dichte; c.style.aspectRatio = `${B}/${H}`; g.scale(dichte, dichte);
-  // Feld so groß wie möglich, aber Schussknopf und Hinweis bleiben ohne Scrollen sichtbar (auch bei vergrößerter Darstellung)
-  { const f = $("#feld"), r = f.getBoundingClientRect(), css = parseFloat(getComputedStyle(f).width) || r.width;
-    const zuviel = $("#steuer + p").getBoundingClientRect().bottom + 8 - innerHeight;
-    if (zuviel > 0) f.style.width = Math.max(200, (r.width - zuviel * .8) * css / r.width) + "px"; }
+  einpassen($("#feld"), $("#steuer + p"));
+  let rest = mini ? mini.sekunden : 0, gestartet = false;
+  mini?.musik(true);
   const wer = stand.monster + stand.endsiege * 3; // jedes Mal ein anderes Tier
   const bilder = [0, 1, 2].map(stimmung => { const i = new Image();
     i.src = "data:image/svg+xml," + encodeURIComponent(monster(wer, true, stimmung).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '));
@@ -870,7 +888,7 @@ function endspiel(test) {
   const LEBEN = 12, gedrueckt = {};
   let leben = LEBEN, x = B / 2, mx = 80, my = 90, rx = 1, ry = .7, kurs = 2, kugeln = [], schleim = [], laden_ = 0, blitz = 0, vorher = 0, wurf = 2, benommen = 0, finger = null;
   const meine = lauf;
-  const feuer = () => { if (leben > 0 && laden_ <= 0 && benommen <= 0) { laden_ = .3; kugeln.push({x, y:H - 66, vx:0, vy:-430}); klang([900,500], .07, "square"); } };
+  const feuer = () => { gestartet = true; if (leben > 0 && laden_ <= 0 && benommen <= 0) { laden_ = .3; kugeln.push({x, y:H - 66, vx:0, vy:-430}); klang([900,500], .07, "square"); } };
   // Zwei Finger: einer lenkt (Spielfeld oder Lenkfläche), der andere drückt den Schussknopf
   let lenker = null, halt = false;
   [c, $("#lenk")].forEach(el => {
@@ -901,7 +919,7 @@ function endspiel(test) {
       if (halt) feuer();
     }
     // Das Monster wirft Schleim in Richtung Kanone
-    wurf -= dt;
+    if (!mini || gestartet) wurf -= dt;
     if (wurf <= 0 && leben > 0) { // je trauriger, desto mehr Kugeln und desto öfter
       const trauer = leben > LEBEN * 2 / 3 ? 0 : leben > LEBEN / 3 ? 1 : 2, ziel = Math.max(-90, Math.min(90, (x - mx) * .6));
       wurf = [2, 1.7, 1.5][trauer];
@@ -927,6 +945,11 @@ function endspiel(test) {
         return false; }
       return k.y > -20 && k.x > -20 && k.x < B + 20;
     });
+    if (mini) {
+      if (gestartet) rest -= dt;
+      $(".uhr i").style.width = Math.max(0, rest / mini.sekunden * 100) + "%"; $(".uhr b").textContent = gestartet ? `⏱️ ${Math.ceil(Math.max(0, rest))} s · Treffer ${LEBEN - leben}` : "Drück den roten Knopf, dann geht es los!";
+      if (rest <= 0 && leben > 0) return mini.ende(LEBEN - leben);
+    }
     g.clearRect(0, 0, B, H);
     g.fillStyle = "#ffffff33"; g.fillRect(20, 12, B - 40, 12);
     g.fillStyle = "#ffd23f"; g.fillRect(20, 12, (B - 40) * Math.max(0, leben) / LEBEN, 12);
@@ -947,6 +970,7 @@ function endspiel(test) {
     requestAnimationFrame(bildschritt);
   }
   function sieg() {
+    if (mini) { stand.endsiege++; speichern(); konfetti(150); return mini.ende(LEBEN - leben, true); }
     stand.endsiege++; speichern(); TON.pokal(); konfetti(250);
     spaeter(700, () => {
       zeige(`${kopf("Gewonnen!")}<div class="karte" style="text-align:center">${pokal()}<h2>Du hast das Riesenmonster besiegt!</h2><p>Du bist eine echte Zehner-Meisterin. 🏆</p></div>
@@ -956,8 +980,15 @@ function endspiel(test) {
       konfetti(200); sprich("Du hast das Riesenmonster besiegt! Du bist eine echte Zehner-Meisterin.");
     });
   }
-  window.ZZ_END = {treffer:() => { leben = 0; }, lage:() => ({x, mx, my, leben, kugeln:kugeln.map(k => Math.round(k.y))})}; // nur für den Test
+  window.ZZ_END = {treffer:() => { leben = 0; }, zeitUm:() => { gestartet = true; rest = 0; }, lage:() => ({x, mx, my, leben, kugeln:kugeln.map(k => Math.round(k.y))})}; // nur für den Test
   requestAnimationFrame(bildschritt);
+}
+
+/* Spielfeld so groß wie möglich, ohne dass darunter etwas aus dem Bild rutscht (auch bei vergrößerter Darstellung) */
+function einpassen(f, unten) {
+  const r = f.getBoundingClientRect(), css = parseFloat(getComputedStyle(f).width) || r.width;
+  const zuviel = unten.getBoundingClientRect().bottom + 8 - innerHeight;
+  if (zuviel > 0) f.style.width = Math.max(200, (r.width - zuviel * .8) * css / r.width) + "px";
 }
 
 /* Sie ist die Lehrerin: laut erklären, Ergebnis eintippen, dann den Weg vergleichen. */
@@ -969,14 +1000,17 @@ function erklaeren() {
     <div class="karte"><div class="rechnung">${t.a} + ${t.b} = <span class="luecke" id="luecke">?</span></div><div id="losung"></div></div>
     <div class="tasten">${[1,2,3,4,5,6,7,8,9,0].map(n => `<button data-z="${n}">${n}</button>`).join("")}<button class="weg">⌫</button><button class="ok">Fertig ✓</button></div>`);
   sag("Jetzt bist du die Lehrerin! Erklär laut, wie du rechnest. Dann tippe das Ergebnis ein.");
-  let getippt = "", geloest = false;
+  let getippt = "", geloest = false, daneben = false;
+  const nummer = Arcade.neueRunde();
   const zeigeZahl = () => { $("#luecke").textContent = getippt || "?"; };
   const tippe = n => { if (!geloest && getippt.length < 2) { getippt += n; zeigeZahl(); } };
   const loesche = () => { if (!geloest) { getippt = getippt.slice(0, -1); zeigeZahl(); } };
   const pruefe = () => {
     if (geloest || !getippt) return;
-    if (Number(getippt) !== soll) { getippt = ""; zeigeZahl(); TON.nein(); return sag("Fast! Erklär es noch einmal Schritt für Schritt."); }
+    if (Number(getippt) !== soll) { daneben = true; getippt = ""; zeigeZahl(); TON.nein(); return sag("Fast! Erklär es noch einmal Schritt für Schritt."); }
     geloest = true; tastatur = null; TON.gut(); konfetti(90);
+    const gold = Arcade.aufgabe("erklaer:" + nummer, {welt:stand.zuletzt === 8 ? 8 : 3, fehler:daneben});
+    if (gold.startsWith("+")) lob(gold);
     const k = n => `<span class="kasten">${n}</span>`;
     $("#losung").innerHTML = `<div class="rweg">${T ? `<div class="zeile">${t.a} + ${T} = ${k(start_)}</div>` : ""}
       <div class="zeile">${start_} + ${k(z.erst)} = ${z.zehn}</div><div class="zeile">${z.zehn} + ${k(z.rest)} = ${k(soll)}</div></div>`;
@@ -1013,6 +1047,7 @@ function album() {
 }
 
 function eltern(sicher = false) {
+  if (!Arcade.entsperrt(() => eltern())) return;
   const summe = stand.richtig + stand.fehler;
   const schwach = Object.entries(stand.schwach).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 4);
   zeige(`${kopf("Für Eltern")}
@@ -1028,14 +1063,15 @@ function eltern(sicher = false) {
   <p><button id="tempo">🗣️ Sprechtempo: ${stand.sprechtempo > .95 ? "normal" : stand.sprechtempo > .82 ? "ruhig" : "sehr ruhig"}</button></p>
   <p><button id="uhr">${stand.uhr ? "⏱️ Monster greifen an" : "🐢 Ohne Zeitdruck"}</button></p>
   <p><button id="endtest">🐲 Endspiel spielen</button></p>
-  <p><button id="reset">${sicher ? "Wirklich alles löschen? Nochmal tippen" : "Spielstand löschen"}</button></p></div>`);
+  <p><button id="reset">${sicher ? "Wirklich Lernstand löschen? Nochmal tippen" : "Lernstand löschen (Geld bleibt)"}</button></p></div>${Arcade.elternHtml()}`);
+  Arcade.elternBinde(() => eltern());
   for (const k of ["ton", "stimme", "uhr"]) $("#" + k).onclick = () => { stand[k] = !stand[k]; speichern(); eltern(); };
   $("#tempo").onclick = () => { stand.sprechtempo = stand.sprechtempo > .95 ? .88 : stand.sprechtempo > .82 ? .78 : 1; speichern(); eltern(); sprich("Erst bis zum Zehner, dann der Rest."); };
   $("#endtest").onclick = () => endspiel(true);
-  $("#reset").onclick = () => { if (!sicher) return eltern(true); stand = neuerStand(); speichern(); start(); };
+  $("#reset").onclick = () => { if (!sicher) return eltern(true); stand = neuerStand(); stand.ruecksetzung = Date.now(); speichern(); start(); };
 }
 
-const ZIELE = {start, endspiel, schule:() => schule(0), laden, album, eltern:() => eltern()};
+const ZIELE = {start, endspiel:() => endspiel(), schule:() => schule(0), laden, album, eltern:() => eltern(), ...Arcade.seiten};
 app.addEventListener("click", e => {
   const k = e.target.closest("[data-geh],[data-spiel]");
   if (!k || k.disabled) return;
@@ -1045,7 +1081,13 @@ app.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (tastatur && !e.metaKey && !e.ctrlKey) tastatur(e); });
 
-start();
+Arcade.init({erklaeren, app, zeige, sag:t => sag(t), sprich, TON, klang, konfetti, lob, eule, pokal, endspiel, start, einpassen, logik:Logik,
+  tasten:f => { tastatur = f; }, lauf:() => lauf, stand:() => stand, welten:() => Logik.WELTEN,
+  standSetzen:d => { stand = Object.assign(neuerStand(), d); speichern(); }});
+if (Arcade.zahltagFaellig()) Arcade.zahltag(); else start();
+// Stand vom Server holen; ist die Startseite offen, gleich neu zeichnen
+let aufStart = () => !!app.querySelector(".welten [data-spiel]") && !!app.querySelector("h1");
+Abgleich.start(d => { stand = Object.assign(neuerStand(), d); if (aufStart()) start(); });
 
 window.ZZ = {schritte, LEKTION, saetze, kennung, monster}; // für tools/texte.mjs
 
