@@ -236,6 +236,7 @@ const Logik = (() => {
 <script src="stimme.js"></script>
 <script src="arcade/geld.js"></script>
 <script src="arcade/spiele.js"></script>
+<script src="arcade/raubkatze.js"></script>
 <script src="arcade/arcade.js"></script>
 <script src="arcade/abgleich.js"></script>
 <script>
@@ -536,7 +537,7 @@ function start() {
     <span class="st">${"★".repeat(stand.sterne[w.id] || 0)}${"☆".repeat(3 - (stand.sterne[w.id] || 0))}</span></button>`).join("")}</div>
   ${bonusKnopf()}
   ${Arcade.startUnten()}
-  <p style="opacity:.55;font-size:.8rem;text-align:center">Version 5.3 · ${location.protocol === "file:" ? "lokal auf diesem Gerät" : "online"}</p>`);
+  <p style="opacity:.55;font-size:.8rem;text-align:center">Version 5.5 · ${location.protocol === "file:" ? "lokal auf diesem Gerät" : "online"}</p>`);
   $("h1").textContent = Arcade.einstellungen().name;
 }
 
@@ -1049,6 +1050,9 @@ function eltern(sicher = false) {
   if (!Arcade.entsperrt(() => eltern())) return;
   const summe = stand.richtig + stand.fehler;
   const schwach = Object.entries(stand.schwach).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  // Nach einem Schalter bleibt die Seite an derselben Stelle stehen
+  const hoehe = app.querySelector("#reset") ? scrollY : 0;
+  const an = w => w ? "AN ✅" : "AUS ⬜";
   zeige(`${kopf("Für Eltern")}
   <div class="karte"><h2>Lernstand</h2><table>
   <tr><td>Gespielte Runden</td><td>${stand.runden}</td></tr>
@@ -1057,13 +1061,14 @@ function eltern(sicher = false) {
   <div class="karte"><h2>So helfen Sie</h2><p>Immer derselbe Satz: <b>„Erst bis zum Zehner, dann der Rest.“</b></p>
   <p>Am Tisch nachspielen: eine Eierschachtel für 10 (zwei Mulden abschneiden) und echte Schokolinsen.</p>
   <p>Lieber 10 Minuten täglich als eine Stunde am Wochenende. Nach 3 Runden gibt es den Tagespokal.</p></div>
-  <div class="karte"><p><button id="ton">${stand.ton ? "🔊 Töne an" : "🔇 Töne aus"}</button> <button id="stimme">${stand.stimme ? "🗣️ Vorlesen an" : "🤫 Vorlesen aus"}</button></p>
+  <div class="karte"><p><button id="ton">🔊 Töne: ${an(stand.ton)}</button> <button id="stimme">🗣️ Vorlesen: ${an(stand.stimme)}</button></p>
   <p><small>Stimme: Voxtral TTS von Mistral AI (CC BY-NC 4.0, nicht kommerziell)</small></p>
   <p><button id="tempo">🗣️ Sprechtempo: ${stand.sprechtempo > .95 ? "normal" : stand.sprechtempo > .82 ? "ruhig" : "sehr ruhig"}</button></p>
-  <p><button id="uhr">${stand.uhr ? "⏱️ Monster greifen an" : "🐢 Ohne Zeitdruck"}</button></p>
+  <p><button id="uhr">⏱️ Monster greifen an: ${an(stand.uhr)}</button><br><small>Antippen schaltet um. AUS = Rechnen ohne Zeitdruck.</small></p>
   <p><button id="endtest">🐲 Endspiel spielen</button></p>
   <p><button id="reset">${sicher ? "Wirklich Lernstand löschen? Nochmal tippen" : "Lernstand löschen (Geld bleibt)"}</button></p></div>${Arcade.elternHtml()}`);
   Arcade.elternBinde(() => eltern());
+  if (hoehe) scrollTo(0, hoehe);
   for (const k of ["ton", "stimme", "uhr"]) $("#" + k).onclick = () => { stand[k] = !stand[k]; speichern(); eltern(); };
   $("#tempo").onclick = () => { stand.sprechtempo = stand.sprechtempo > .95 ? .88 : stand.sprechtempo > .82 ? .78 : 1; speichern(); eltern(); sprich("Erst bis zum Zehner, dann der Rest."); };
   $("#endtest").onclick = () => endspiel(true);

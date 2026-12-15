@@ -1,7 +1,7 @@
-// Offline-Modus: App sofort aus dem Speicher (neue Version im Hintergrund), Aufnahmen einmal laden.
-const NAME = "zehnerzauber-v11", STIMME = "zehnerzauber-stimme-1";
+// Offline-Modus: mit Netz immer die neueste Version, ohne (oder bei lahmem) Netz aus dem Speicher; Aufnahmen einmal laden.
+const NAME = "zehnerzauber-v13", STIMME = "zehnerzauber-stimme-1";
 const DATEIEN = ["./", "index.html", "stimme.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
-  "arcade/arcade.css", "arcade/geld.js", "arcade/spiele.js", "arcade/arcade.js", "arcade/abgleich.js"];
+  "arcade/arcade.css", "arcade/geld.js", "arcade/spiele.js", "arcade/raubkatze.js", "arcade/arcade.js", "arcade/abgleich.js"];
 self.addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN.map(d => new Request(d, {cache:"reload"})))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys()
   .then(k => Promise.all(k.filter(n => n !== NAME && n !== STIMME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
@@ -30,7 +30,9 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.open(NAME).then(async c => {
     const alt = await c.match(e.request, {ignoreSearch:true});
     const neu = fetch(e.request, {cache:"no-cache"}).then(a => { if (a.ok) c.put(e.request, a.clone()); return a; });
-    if (alt) { e.waitUntil(neu.catch(() => {})); return alt; }
-    return neu;
+    if (!alt) return neu;
+    e.waitUntil(neu.catch(() => {}));
+    const spaeter = new Promise(f => setTimeout(f, 3000, alt));
+    return Promise.race([neu.then(a => a.ok ? a : alt, () => alt), spaeter]);
   }));
 });

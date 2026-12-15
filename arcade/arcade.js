@@ -29,6 +29,7 @@ const SPIELE = {
   hockey:{name:"Air Hockey", bild:"🏒", regel:"Schieß zuerst 5 Tore", einheit:" Tore"},
   maulwurf:{name:"Maulwurfjagd", bild:"🐹", regel:"Fang 40 Maulwürfe", einheit:" Maulwürfe", zeit:"zeitMaulwurf"},
   strasse:{name:"Straßenchaos", bild:"🐸", regel:"Schaffe 12 Straßen", einheit:" Straßen", zeit:"zeitStrasse"},
+  raubkatze:{name:"Raubkatzen-Lauf", bild:"🦁", regel:"Friss 10 Gazellen", einheit:" Gazellen"},
 };
 /* Sätze, die Ella hier spricht (tools/texte.mjs erzeugt dafür die Aufnahmen) */
 const S = {
@@ -128,14 +129,10 @@ function aufgabe(id, info) {
 }
 const neueRunde = () => jetzt().toString(36) + Math.random().toString(36).slice(2, 7);
 const ticket = () => aendere(s => { s.ticket = "t" + neueRunde(); });
-const rundenFertig = () => { const s = lies(); return {ticket:!!s.ticket, lang:!!s.sitzung && s.sitzung.sek >= s.einstellungen.lernMinuten * 60}; };
-
-/* Knöpfe unter dem Rundenergebnis */
+/* Knöpfe unter dem Rundenergebnis (ohne Zeitbegrenzung: sie darf rechnen, solange sie mag) */
 function nachRunde() {
-  const r = rundenFertig();
-  const pause = r.lang ? "<p style=\"text-align:center;font-weight:800\">⏰ Lernzeit geschafft! Toll gemacht.</p>" : "";
   return `<button class="gross spielknopf" data-geh="spielwahl">🎮 Belohnung: Minispiel wählen</button>
-    ${mitGeld() ? `<p></p><button style="width:100%" data-geh="abschluss" class="${r.lang ? "dran" : ""}">${r.lang ? "⏰ Lernzeit geschafft! " : ""}💰 Fertig für heute: Geld zählen</button>` : pause}`;
+    ${mitGeld() ? '<p></p><button style="width:100%" data-geh="abschluss">💰 Fertig für heute: Geld zählen</button>' : ""}`;
 }
 
 /* ---------- Startseite ---------- */
@@ -477,7 +474,7 @@ function entsperrt(weiter) {
 /* ---------- Elternbereich: Auszahlungen, Statistik, Einstellungen, Sicherung ---------- */
 const FELDER = [["name","Name der App","text"], ["taschengeldCent","Taschengeld pro Woche (€)","euro"], ["maxZusatzCent","Zusätzlich höchstens pro Woche (€)","euro"], ["muenzenJeCent","Goldmünzen je 1 Cent","zahl"],
   ["jeAufgabe","Münzen je Mathematikaufgabe","zahl"], ["spielBonus","Minispiel-Bonus (Münzen)","zahl"], ["paketBonus","Aufgabenbonus (Münzen)","zahl"], ["paketGroesse","… nach so vielen Aufgaben","zahl"],
-  ["zeitMaulwurf","Maulwurfjagd: Sekunden","zahl"], ["zeitStrasse","Straßenchaos: Sekunden","zahl"], ["lernMinuten","Lernzeit je Sitzung (Minuten)","zahl"], ["geldStufe","Schwierigkeit der Münzaufgaben (1–10)","zahl"]];
+  ["zeitMaulwurf","Maulwurfjagd: Sekunden","zahl"], ["zeitStrasse","Straßenchaos: Sekunden","zahl"], ["geldStufe","Schwierigkeit der Münzaufgaben (1–10)","zahl"]];
 const euro = c => (c / 100).toFixed(2).replace(".", ",");
 function elternHtml() {
   const s = lies(), e = s.einstellungen, st = s.statistik, w = G.montag(jetzt());
@@ -496,7 +493,7 @@ function elternHtml() {
     ${Object.entries(st.jeWelt).map(([id, x]) => `<tr><td>Fehlerquote ${K.welten()[id - 1]?.name || id}</td><td>${Math.round(x.falsch / x.n * 100)} % von ${x.n}</td></tr>`).join("")}
     <tr><td>Lernfortschritt</td><td>${Object.values(K.stand().sterne).reduce((a, b) => a + b, 0)} von ${K.welten().length * 3} Sternen</td></tr></table></div>
   <div class="karte einstellungen"><h2>⚙️ Einstellungen</h2>
-    ${FELDER.filter(([k]) => e.geld || ["name", "zeitMaulwurf", "zeitStrasse", "lernMinuten"].includes(k)).map(([k, n, art]) => `<label>${n}<input data-feld="${k}" ${art === "text" ? 'type="text"' : 'inputmode="' + (art === "euro" ? "decimal" : "numeric") + '"'} value="${esc(art === "euro" ? euro(e[k]) : e[k])}"></label>`).join("")}
+    ${FELDER.filter(([k]) => e.geld || ["name", "zeitMaulwurf", "zeitStrasse"].includes(k)).map(([k, n, art]) => `<label>${n}<input data-feld="${k}" ${art === "text" ? 'type="text"' : 'inputmode="' + (art === "euro" ? "decimal" : "numeric") + '"'} value="${esc(art === "euro" ? euro(e[k]) : e[k])}"></label>`).join("")}
     <p><b>Minispiele</b><br>${Object.entries(SPIELE).map(([k, sp]) => `<label class="haken"><input type="checkbox" data-spielan="${k}" ${e.spiele[k] ? "checked" : ""}> ${sp.name}</label>`).join("")}</p>
     <p><b>Aufgabentypen</b><br>${K.welten().map(x => `<label class="haken"><input type="checkbox" data-welt="${x.id}" ${e.welten.includes(x.id) ? "checked" : ""}> ${x.name}</label>`).join("")}</p>
     <label>Zahlenraum<select id="zahlenraum"><option value="leicht" ${e.zahlenraum === "leicht" ? "selected" : ""}>leicht (bis 30)</option><option value="normal" ${e.zahlenraum === "normal" ? "selected" : ""}>normal (bis 90)</option></select></label>
